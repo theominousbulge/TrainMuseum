@@ -20,6 +20,7 @@ Updated 22 December 2026. Rough versions of everything planned so far are in. Fr
 | `src/travellers.js` | People, posters, sunbeams and station sounds |
 | `src/superpower.js` | Berkshire and Big Boy, built from one pattern |
 | `src/hills.js` | The Berkshires and Sherman Hill miniatures, built from one pattern |
+| `src/tunnels.js` | Tunnel hills and stone arches for the miniatures |
 | `src/plaque.js`, `src/player.js`, `src/shadows.js` | Plaques; walking and the frame cap; shadows on the miniatures |
 
 ## Done, rough
@@ -28,6 +29,7 @@ Updated 22 December 2026. Rough versions of everything planned so far are in. Fr
 - "Please stand clear" (recorded in `src/voice.js`) when the ring starts, one deep bell when it stops, and one crowd cheer for every miniature.
 - Berkshire and Big Boy without tenders, with running gear, lamps, whistles and plaques.
 - Both newer miniatures, low at the front, set to the left and turned toward the buttons.
+- Tables lowered by 38 cm, and you can hop onto them. Tunnels run into rounded hills.
 - Depot travellers who talk, posters, sunbeams, quiet station sounds.
 - A lamp swell at each reveal.
 - Picture quality can now climb back up once after dropping.

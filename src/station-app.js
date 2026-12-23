@@ -15,9 +15,9 @@ const ringMove = (() => {
   const X = 8; k.box(K.oak, 4.2, DAIS, 26.8, X, DAIS / 2, 0); k.box(K.gold, 4.3, .06, 26.9, X, DAIS - .04, 0); k.box(K.gold, 4.3, .05, 26.9, X, .1, 0); for (let i = 0; i < 13; i++) k.box(K.velvet, .03, DAIS - .3, 1.7, X - 2.11, DAIS / 2, -12.6 + i * 2.1); for (let z = -13.1; z < 13.3; z += .62) k.box(M.wood, 2.4, .05, .24, X, DAIS + .02, z); for (const s of [-1, 1]) k.box(M.steel, .07, .1, 26.7, X + s * .76, DAIS + RAIL - .05, 0); block.add(k.build());
   let total = 0; return d => { total += d; map.rotation = total % TAU; curtain.rotation.y = total % FOLD; };
 })();
-solids.push({ x0: 5.9, x1: 10.1, z0: -13.4, z1: 13.4, bottom: 0, top: () => 5 }, { x0: -1.3, x1: 2.9, z0: -6.85, z1: .45, bottom: 0, top: () => 1.05 });
+solids.push({ x0: 5.9, x1: 10.1, z0: -13.4, z1: 13.4, bottom: 0, top: () => 5 }, { x0: -3.65, x1: 3.65, z0: -2.05, z1: 2.05, cx: .8, cz: -3.2, r: -PI / 2, bottom: 0, top: () => 1.03 - DROP });
 
-const tableSolid = solids[solids.length - 1]; // the straight tables; canted ones are fenced off below
+const DROP = .38, tableSolid = solids[solids.length - 1]; // DROP: how far the tables are sunk into the floor, to look down on them
 // ---------- the exhibits, oldest first ----------
 const EX = [];
 const TX = .8, TZ = -3.2, EX_X = 8, regulator = ['closed', 'easy', 'half', 'full steam'];
@@ -25,12 +25,12 @@ const CANT = [1.2, -7.6, -PI / 2 + .49];
 function exhibit(o) {
   const i = EX.length, at = V3(EX_X, ST.DAIS, o.z), g = new THREE.Group(), s = o.s = { notch: 0, speed: 0, chuff: 0, blow: 0, flip: false }, on = () => turn.i === i && !turn.on, eng = o.eng, t = o.table;
   const lever = new Builder(), stand = new Builder(), LX = 4.9, LZ = o.leverZ; Object.assign(o, { g, at, i }); const pivot = o.pivot = new THREE.Group(); pivot.position.x = ST.CX; g.position.x = -ST.CX; pivot.add(g); g.add(block.clone()); stage.add(pivot); pivot.updateMatrixWorld(true);
-  eng.g.position.copy(at); g.add(eng.g); const old = t.group.matrixWorld.clone().invert(); const [tx, tz, tr] = o.seat = o.seat || [TX, TZ, -PI / 2], local = (x, y, z) => V3(tx + Math.cos(tr) * x + Math.sin(tr) * z, y, tz - Math.sin(tr) * x + Math.cos(tr) * z); t.group.position.set(tx, 0, tz); t.group.rotation.y = tr; g.add(t.group); t.group.updateWorldMatrix(true, true); for (const v of t.stacks) v.applyMatrix4(old).applyMatrix4(t.group.matrixWorld); t.group.traverse(m => m.layers.set(1)); // too small to matter in the floor reflection
+  eng.g.position.copy(at); g.add(eng.g); const old = t.group.matrixWorld.clone().invert(); const [tx, tz, tr] = o.seat = o.seat || [TX, TZ, -PI / 2], local = (x, y, z) => V3(tx + Math.cos(tr) * x + Math.sin(tr) * z, y, tz - Math.sin(tr) * x + Math.cos(tr) * z); t.group.position.set(tx, -DROP, tz); t.group.rotation.y = tr; g.add(t.group); t.group.updateWorldMatrix(true, true); for (const v of t.stacks) v.applyMatrix4(old).applyMatrix4(t.group.matrixWorld); t.group.traverse(m => m.layers.set(1)); // too small to matter in the floor reflection
   stand.lathe(M.walnut, [[.2, 0], [.2, .06], [.13, .12], [.11, .8], [.17, .92]], LX, 0, LZ); stand.cyl(M.brightwork, .19, .19, .04, LX, .94, LZ, 'y', 28); lever.rod(M.rods, .018, V3(0, 0, 0), V3(0, .34, 0)); lever.sphere(M.red, .045, 0, .37, 0); o.lever = lever.build(); o.lever.position.set(LX, .95, LZ); g.add(stand.build(), o.lever);
   for (const [x, z, ...text] of [[2.4, 3.1, ...o.about], [...(o.sign || [-2.5, -7.6]), ...o.scene]]) { const p = plaque(x, z, -PI / 2, ...text); solids.pop(); g.add(p.g); p.item.when = on; p.g.traverse(m => { if (m.material && m.material.map && m.geometry.type === 'PlaneGeometry') { m.material.color.setScalar(x > 0 ? .3 : .8); m.material.roughness = .95; m.material.metalness = 0; } }); }
   const press = (pos, r, min, label, act) => interact.push({ pos, r, min, label, act, when: on });
   press(V3(LX, 1.2, LZ), 2.7, .84, () => 'Regulator: ' + regulator[s.notch], () => { s.notch = (s.notch + 1) % 4; Snd.clink(s.notch); Snd.hiss({ f: 1800, vol: .12, r: .8 }); if (s.notch === 1) toast(o.running); });
-  press(at.clone().add(eng.whistle || eng.valve), 7.5, .95, () => o.blowLabel, () => { s.blow = 1.6; o.blow(); }); press(local(1.5, 1.1, 2.1), 2.7, .8, o.pressLabel, o.press);
+  press(at.clone().add(eng.whistle || eng.valve), 7.5, .95, () => o.blowLabel, () => { s.blow = 1.6; o.blow(); }); press(local(1.5, 1.1 - DROP, 2.1), 2.7, .8, o.pressLabel, o.press);
   EX.push(o);
 }
 const chirp = (...f) => f.forEach(q => Snd.tone(q, { type: 'triangle', vol: .06, a: .05, hold: .35, r: .2 })), whistle = f => () => { f.forEach(q => Snd.tone(q, { type: 'triangle', vol: .12, a: .1, hold: 1.3, r: .6, bend: .83 })); Snd.hiss({ f: 1900, q: .8, vol: .08, a: .05, hold: 1.3, r: .4 }); };
@@ -78,16 +78,17 @@ const onDisc = () => Math.hypot(P.pos.x - ST.CX, P.pos.z) > ST.IN - .35 && P.pos
 function go(d) {
   if (turn.on) return; if (!EX[turn.i + d]) { Snd.clink(0); toast(d < 0 ? 'Rocket is the first. There is nothing before her' : 'Big Boy is the last. After her came the diesels'); return; }
   if (onDisc()) { toast('Please step back into the auction room first'); return; }
-  Object.assign(turn, { to: turn.i + d, dir: d, t: 0, on: true, was: 0 }); for (const e of EX) e.s.notch = 0; Snd.clink(2); standClear(); Snd.hiss({ f: 130, q: .8, vol: .5, a: 1.2, hold: turn.SECS - 3, r: 1.6 }); Snd.hiss({ f: 420, q: 3, vol: .06, a: 1, hold: turn.SECS - 3, r: 1.4 }); board('', 'PLEASE STAND CLEAR', -1);
+  Object.assign(turn, { to: turn.i + d, dir: d, t: 0, on: true, was: 0 }); for (const e of EX) e.s.notch = 0; Snd.clink(2); standClear(d); Snd.hiss({ f: 130, q: .8, vol: .5, a: 1.2, hold: turn.SECS - 3, r: 1.6 }); Snd.hiss({ f: 420, q: 3, vol: .06, a: 1, hold: turn.SECS - 3, r: 1.4 }); board('', 'PLEASE STAND CLEAR', -1);
 }
-function show(i) { turn.i = turn.to = i; const [tx, tz, tr] = EX[i].seat; tableSolid.x0 = tr === -PI / 2 ? -1.3 : 999; tableSolid.x1 = tr === -PI / 2 ? 2.9 : 999; lamp.position.set(tx - 1.3, 5.6, tz); lamp.target.position.set(tx, .9, tz); for (const e of EX) { e.g.visible = e.i === i; e.pivot.rotation.y = 0; } watchShadows(lamp, EX[i].table); lamp.userData.cache.group = EX[i].table.group; key.shadow.needsUpdate = lamp.shadow.needsUpdate = true; }
+function show(i) { turn.i = turn.to = i; const [tx, tz, tr] = EX[i].seat; Object.assign(tableSolid, { cx: tx, cz: tz, r: tr }); lamp.position.set(tx - 1.3, 5.6, tz); lamp.target.position.set(tx, .9, tz); for (const e of EX) { e.g.visible = e.i === i; e.pivot.rotation.y = 0; } watchShadows(lamp, EX[i].table); lamp.userData.cache.group = EX[i].table.group; key.shadow.needsUpdate = lamp.shadow.needsUpdate = true; }
 // One deep bell when the floor stops.
 const dong = () => { for (const [k, v, r] of [[1, .3, 3.2], [2.01, .13, 2.2], [2.4, .09, 1.6], [3.02, .05, 1.1], [4.2, .03, .6]]) Snd.tone(174 * k, { vol: v, a: .004, r }); Snd.hiss({ f: 260, vol: .12, r: .12 }); };
 // The station announcer: a two-note chime, then the recorded voice through an old loudspeaker.
 let voiceBuf = null;
-function standClear() {
-  const c = Snd.ctx; if (!c) return; if (!voiceBuf) { const raw = atob(STAND_CLEAR), n = raw.length >> 1; voiceBuf = c.createBuffer(1, n, 16000); const d = voiceBuf.getChannelData(0); for (let i = 0; i < n; i++) { const v = raw.charCodeAt(i * 2) | raw.charCodeAt(i * 2 + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } }
-  Snd.tone(659, { vol: .1, r: .7 }); Snd.tone(523, { vol: .1, r: .9, delay: .35 }); const src = c.createBufferSource(), hp = c.createBiquadFilter(), lp = c.createBiquadFilter(), g = c.createGain(); src.buffer = voiceBuf; hp.type = 'highpass'; hp.frequency.value = 320; lp.type = 'lowpass'; lp.frequency.value = 3600; g.gain.value = 1.1; src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(Snd.out); src.start(c.currentTime + .85);
+const spoken = {}; // she speaks once for each button; after that only the chime plays
+function standClear(d) {
+  const c = Snd.ctx; if (!c) return; Snd.tone(659, { vol: .1, r: .7 }); Snd.tone(523, { vol: .1, r: .9, delay: .35 }); if (spoken[d]) return; spoken[d] = true; if (!voiceBuf) { const raw = atob(STAND_CLEAR), n = raw.length >> 1; voiceBuf = c.createBuffer(1, n, 16000); const d = voiceBuf.getChannelData(0); for (let i = 0; i < n; i++) { const v = raw.charCodeAt(i * 2) | raw.charCodeAt(i * 2 + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } }
+  const src = c.createBufferSource(), hp = c.createBiquadFilter(), lp = c.createBiquadFilter(), g = c.createGain(); src.buffer = voiceBuf; hp.type = 'highpass'; hp.frequency.value = 320; lp.type = 'lowpass'; lp.frequency.value = 3600; g.gain.value = 1.1; src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(Snd.out); src.start(c.currentTime + .85);
 }
 function updateTurn(dt) {
   turn.cue = Math.max(0, turn.cue - dt / 3);
@@ -96,7 +97,6 @@ function updateTurn(dt) {
   if (turn.n++ % 2 === 0) key.shadow.needsUpdate = lamp.shadow.needsUpdate = true;
   if (t === 1) { turn.on = false; show(turn.to); const x = EX[turn.i]; board(x.year, x.name, turn.i); dong(); turn.cue = 1; }
 }
-blockers.push((x, z) => { const [tx, tz, tr] = EX[turn.i].seat; if (tr === -PI / 2) return false; const a = x - tx, c = z - tz; return Math.abs(Math.cos(tr) * a - Math.sin(tr) * c) < 3.95 && Math.abs(Math.sin(tr) * a + Math.cos(tr) * c) < 2.35; });
 blockers.push((x, z) => { const dx = x - ST.CX, r = Math.hypot(dx, z); if (x < ST.ROOM + .6 || dx < 0 && Math.abs(z) < ST.DOOR || r < ST.IN - .45) return false; return turn.on || Math.abs(Math.atan2(z, dx)) > ST.OPEN - .4 / r || r > ST.OUT - .9; });
 
 // ---------- opening view, and the loop ----------

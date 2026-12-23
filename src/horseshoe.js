@@ -20,11 +20,11 @@ const horseshoe = (() => {
     const [d, ty] = near(x, z), bumps = .016 * Math.sin(x * 5.3 + z * 3.1) + .012 * Math.cos(z * 8.7 - x * 4.1), ax = Math.abs(x); let h;
     if (inValley(x, z)) { h = lerp(ty - .012, TY + .075 + bumps, smooth(.145, .5, d)); const e = lake(x, z); if (e < 1.3) h = Math.min(h, lerp(LAKE - .05, LAKE + .03, smooth(.85, 1.25, e))); }
     else h = ty - .012 + smooth(.145, .32, d) * .07 + smooth(.22, 1.0, d) * (.36 + .1 * Math.sin(x * 1.9 + 1) + .07 * Math.sin(x * 4.3 - z * 3)) + smooth(.15, .5, d) * bumps * 1.8;
-    return ax > PX ? Math.max(h, lerp(h, ty + .26 * (1 - smooth(.2, .62, Math.abs(z - PZ))), smooth(PX, PX + .03, ax))) : h; // hills over the tunnel mouths
+    return withTunnel(h, ax, z - PZ, d, PX, .5); // a hill over each tunnel mouth
   };
   const tg = new THREE.PlaneGeometry(W, D, 220, 118); tg.rotateX(-PI / 2); const p = tg.attributes.position, col = [], c = new THREE.Color(), C = h => new THREE.Color(h), meadow = C(0x77803c), gold = C(0xa58a42), litter = C(0x6d4a2a), rock = C(0x6f655c), mud = C(0x5a4c38);
   for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), z = p.getZ(i), y = height(x, z), [d] = near(x, z), inn = inValley(x, z), n = .5 + .5 * Math.sin(x * 6 + z * 4) * Math.cos(z * 7 - x * 2); p.setY(i, y);
+    const x = p.getX(i), z = p.getZ(i), y = height(x, z), [d] = near(x, z), inn = inValley(x, z) && tunnelHill(Math.abs(x), z - PZ, .5) < .04, n = .5 + .5 * Math.sin(x * 6 + z * 4) * Math.cos(z * 7 - x * 2); p.setY(i, y);
     if (inn) c.copy(meadow).lerp(gold, n * .7).lerp(mud, 1 - smooth(1.0, 1.25, lake(x, z))); else c.copy(litter).lerp(gold, n * .35).lerp(rock, 1 - smooth(.18, .34, d));
     if (d < .145) c.set(0x5d5650); const v = .85 + rnd() * .25; col.push(c.r * v, c.g * v, c.b * v);
   }
@@ -42,8 +42,7 @@ const horseshoe = (() => {
     for (let s = .3; s < LEN - .3; s += .024) { at(s, o, v); at(s + .01, o, v2); b.box(M.wood, .078, .006, .012, v.x, v.y - .004, v.z, 0, Math.atan2(v2.x - v.x, v2.z - v.z)); }
   }
   // tunnel mouths
-  const dark = new THREE.MeshBasicMaterial({ color: 0x030303, side: THREE.DoubleSide }), mouth = new THREE.Shape(); mouth.moveTo(-.26, -.05); mouth.lineTo(.26, -.05); mouth.lineTo(.26, .275); mouth.lineTo(-.26, .275); mouth.closePath(); { const h = new THREE.Path(); h.moveTo(-.135, -.02); h.lineTo(.135, -.02); h.lineTo(.135, .09); h.absarc(0, .09, .135, 0, PI, false); h.closePath(); mouth.holes.push(h); } const mg = new THREE.ExtrudeGeometry(mouth, { depth: .04, bevelEnabled: false });
-  for (const s of [-1, 1]) { const y = near(s * PX, PZ)[1]; b.add(mg, M.stone, s > 0 ? PX - .035 : -PX - .005, y, PZ, 0, PI / 2); b.box(M.stone, .06, .025, .56, s * (PX - .015), y + .285, PZ); const m = new THREE.Mesh(new THREE.PlaneGeometry(.3, .27), dark); m.position.set(s * (PX + .004), y + .1, PZ); m.rotation.y = PI / 2; g.add(m); }
+  for (const s of [-1, 1]) tunnelMouth(g, b, M.stone, s, PX, near(s * PX, PZ)[1], PZ, .135, .09, .05);
 
   // ---- village, station, telegraph ----
   const wall = std(0xd8cba9, .85, 0), slate = std(0x3d3c42, .8, .1), house = (x, z, r, w, d, h, m = wall) => {
@@ -59,7 +58,7 @@ const horseshoe = (() => {
   // ---- autumn woods ----
   const leaf = new THREE.IcosahedronGeometry(1, 1), lp = leaf.attributes.position; for (let i = 0; i < lp.count; i++) { const x = lp.getX(i), y = lp.getY(i), z = lp.getZ(i), k = 1 + .16 * Math.sin(x * 5 + y * 3) * Math.cos(z * 4 - y * 2); lp.setXYZ(i, x * k, y * k, z * k); } leaf.computeVertexNormals();
   const spots = [[], []]; for (let i = 0; i < 4200 && spots[0].length < 1150; i++) {
-    const x = (rnd() - .5) * (W - .12), z = (rnd() - .5) * (D - .12), [d] = near(x, z), inn = inValley(x, z); if (d < (inn ? .3 : .22) || lake(x, z) < 1.25 && inn || Math.abs(x) > PX - .06 && Math.abs(x) < PX + .1 && Math.abs(z - PZ) < .3) continue;
+    const x = (rnd() - .5) * (W - .12), z = (rnd() - .5) * (D - .12), [d] = near(x, z), inn = inValley(x, z) && tunnelHill(Math.abs(x), z - PZ, .5) < .04; if (Math.abs(x) < PX + .12 && d < (inn ? .3 : .22) || lake(x, z) < 1.25 && inn || Math.abs(x) > PX - .06 && Math.abs(x) < PX + .1 && Math.abs(z - PZ) < .3) continue;
     if (inn && (rnd() > .14 || z > 1.1 && Math.abs(x) < 2.6 && rnd() > .25 || z > .8 && Math.abs(x) < .95)) continue; const pine = rnd() < .2; spots[+pine].push([x, height(x, z), z, (inn ? .7 : .85) + rnd() * .5]);
   }
   const inst = (geo, mat, n, cast = true) => { const m = new THREE.InstancedMesh(geo, mat, n); m.castShadow = cast; m.receiveShadow = true; m.frustumCulled = false; g.add(m); return m; }, tm = new THREE.Matrix4(), tq = new THREE.Quaternion(), te = new THREE.Euler();

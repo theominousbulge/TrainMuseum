@@ -33,8 +33,10 @@ let cardPos = null; function showCard(t, sub, text) { $('card').innerHTML = `<h2
 // ---------- player (same feel as the first museum) ----------
 const P = { pos: V3(-1.5, 0, 36), vel: V3(), yaw: .38, pitch: .02, ground: true, bob: 0, eye: 1.65, stepAcc: 0, eyeLag: 0 };
 const keys = {}, RAD = .3; let dragging = false, target = null;
-function supportAt(x, z, feet) { let h = 0; for (const s of solids) if (x > s.x0 - .1 && x < s.x1 + .1 && z > s.z0 - .1 && z < s.z1 + .1) { const t = s.top(); if (t <= feet + .5 && t > h) h = t; } return h; }
-function blocked(x, z, feet) { for (const f of blockers) if (f(x, z)) return true; for (const s of solids) if (x > s.x0 - RAD && x < s.x1 + RAD && z > s.z0 - RAD && z < s.z1 + RAD && s.top() > feet + .5 && s.bottom < feet + 1.75) return true; return false; }
+// Is (x, z) within a solid, widened by p? One with r stands turned by that angle about (cx, cz).
+function within(s, x, z, p) { if (s.r !== undefined) { const a = x - s.cx, c = z - s.cz; x = Math.cos(s.r) * a - Math.sin(s.r) * c; z = Math.sin(s.r) * a + Math.cos(s.r) * c; } return x > s.x0 - p && x < s.x1 + p && z > s.z0 - p && z < s.z1 + p; }
+function supportAt(x, z, feet) { let h = 0; for (const s of solids) if (within(s, x, z, .1)) { const t = s.top(); if (t <= feet + .5 && t > h) h = t; } return h; }
+function blocked(x, z, feet) { for (const f of blockers) if (f(x, z)) return true; for (const s of solids) if (within(s, x, z, RAD) && s.top() > feet + .5 && s.bottom < feet + 1.75) return true; return false; }
 function movePlayer(dt) {
   const f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), r = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
   const run = keys.ShiftLeft || keys.ShiftRight, sp = run ? 7.4 : 4.1, l = Math.hypot(f, r) || 1, sn = Math.sin(P.yaw), cs = Math.cos(P.yaw), k = 1 - Math.exp(-dt * (P.ground ? 12 : 3));

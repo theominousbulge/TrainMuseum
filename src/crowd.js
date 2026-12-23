@@ -37,7 +37,7 @@ Snd.crowd = {
   voice(f, delay, hold, vol, bend) { Snd.tone(f, { type: 'sawtooth', vol, a: .05, hold, r: .16, delay, lp: 1500, bend }); },
   murmur() { for (let i = 0; i < 26; i++) this.voice(420 + Math.random() * 420, Math.random() * 2.4, .03 + Math.random() * .07, .012, .85 + Math.random() * .3); },
   cheer() { // a roar that swells and settles, with applause running through it: soft noise only, no single voices to stick out
-    for (let i = 0; i < 46; i++) { const u = i / 46, d = u * 2.6 + Math.random() * .3; Snd.hiss({ f: 520 + Math.random() * 1150, q: 1.6 + Math.random() * 1.6, vol: .16 * Math.sin(Math.PI * Math.min(1, .22 + u * .78)), a: .22, hold: .25 + Math.random() * .35, r: .7, delay: d }); }
-    Snd.hiss({ f: 950, q: .5, vol: .18, a: .6, hold: 1.5, r: 2 }); for (let i = 0; i < 120; i++) { const d = .3 + Math.pow(Math.random(), 1.3) * 4.2; Snd.hiss({ f: 1100 + Math.random() * 1300, q: 1.1, vol: .11 * (1 - d / 5.2), a: .002, r: .045, delay: d }); }
+    for (let i = 0; i < 46; i++) { const u = i / 46, d = u * 2.6 + Math.random() * .3; Snd.hiss({ f: 520 + Math.random() * 1150, q: 1.6 + Math.random() * 1.6, vol: .06 * Math.sin(Math.PI * Math.min(1, .22 + u * .78)), a: .22, hold: .25 + Math.random() * .35, r: .7, delay: d }); }
+    Snd.hiss({ f: 950, q: .5, vol: .07, a: .6, hold: 1.5, r: 2 }); for (let i = 0; i < 120; i++) { const d = .3 + Math.pow(Math.random(), 1.3) * 4.2; Snd.hiss({ f: 1100 + Math.random() * 1300, q: 1.1, vol: .035 * (1 - d / 5.2), a: .002, r: .045, delay: d }); }
   },
 };
