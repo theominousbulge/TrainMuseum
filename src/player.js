@@ -72,10 +72,10 @@ canvas.addEventListener('mousedown', () => { dragging = true; if (state.on && !d
 addEventListener('mouseup', () => dragging = false);
 addEventListener('mousemove', e => { if (!leap(e) && state.on && (document.pointerLockElement || dragging || state.t0)) { P.yaw -= e.movementX * .0022; P.pitch = clamp(P.pitch - e.movementY * .0022, -1.5, 1.5); } });
 addEventListener('keydown', e => {
+  if (e.code === 'KeyG' && !e.repeat) { GFX.reflect = !GFX.reflect; GFX.bloom = GFX.reflect; GFX.auto = false; const now = 'Fancy graphics ' + (GFX.reflect ? 'on' : 'off'); $('gfx').textContent = now + ' (press to change)'; toast(now); } // works in the menu too
   if (e.code === 'Escape' && !state.on && state.t0 && !e.repeat) { if (performance.now() - pausedAt > 250) play(); return; }
   if (state.on && !document.pointerLockElement && e.code !== 'Escape') capture();
   if (!state.on && !TOUR.gliding) return; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   keys[e.code] = true; if (e.code === 'Escape' && !document.pointerLockElement) return e.repeat ? undefined : pause(); if (e.repeat || !state.on) return; if (e.code === 'KeyE' && target) target.act();
-  if (e.code === 'KeyG') { GFX.reflect = !GFX.reflect; GFX.bloom = GFX.reflect; GFX.auto = false; toast('Fancy graphics ' + (GFX.reflect ? 'on' : 'off')); }
 });
 addEventListener('keyup', e => keys[e.code] = false); addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
