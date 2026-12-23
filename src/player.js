@@ -56,17 +56,19 @@ function pickTarget() {
   target = best; $('prompt').classList.toggle('show', !!best); if (best) $('what').textContent = best.label();
 }
 const canvas = renderer.domElement;
-function play() { $('go').blur(); if (!state.on) { if (state.t0) begin(); else if (!TOUR.gliding) { TOUR.enter(); document.body.classList.add('gliding'); } } Snd.start(); capture(); }
+function play() { calmMouse(); $('go').blur(); if (!state.on) { if (state.t0) begin(); else if (!TOUR.gliding) { TOUR.enter(); document.body.classList.add('gliding'); } } Snd.start(); capture(); }
 // Browsers refuse to take the mouse back straight after Esc. Until they allow it the view follows the free mouse, and the next key or click tries again.
 function capture() { try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* the free mouse still works */ } }
-let pausedAt = 0;
+let pausedAt = 0, settle = 0;
+// Taking or releasing the mouse can report the cursor's jump as one huge movement. Ignore movement for a moment afterwards, and any single leap.
+const calmMouse = () => { settle = performance.now() + 150; }, leap = e => performance.now() < settle || Math.abs(e.movementX) > 300 || Math.abs(e.movementY) > 300;
 function begin() { state.on = true; if (!state.t0) state.t0 = performance.now(); document.body.classList.remove('gliding'); document.body.classList.add('playing'); }
 function pause() { pausedAt = performance.now(); for (const k in keys) keys[k] = false; document.body.classList.remove('playing', 'gliding'); if (TOUR.gliding) return TOUR.cancel(); state.on = false; $('go').textContent = 'Back to the hall'; }
 $('go').addEventListener('click', play);
-document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && (state.on || TOUR.gliding)) pause(); });
+document.addEventListener('pointerlockchange', () => { calmMouse(); if (!document.pointerLockElement && (state.on || TOUR.gliding)) pause(); });
 canvas.addEventListener('mousedown', () => { dragging = true; if (state.on && !document.pointerLockElement) play(); });
 addEventListener('mouseup', () => dragging = false);
-addEventListener('mousemove', e => { if (state.on && (document.pointerLockElement || dragging || state.t0)) { P.yaw -= e.movementX * .0022; P.pitch = clamp(P.pitch - e.movementY * .0022, -1.5, 1.5); } });
+addEventListener('mousemove', e => { if (!leap(e) && state.on && (document.pointerLockElement || dragging || state.t0)) { P.yaw -= e.movementX * .0022; P.pitch = clamp(P.pitch - e.movementY * .0022, -1.5, 1.5); } });
 addEventListener('keydown', e => {
   if (e.code === 'Escape' && !state.on && state.t0 && !e.repeat) { if (performance.now() - pausedAt > 250) play(); return; }
   if (state.on && !document.pointerLockElement && e.code !== 'Escape') capture();
