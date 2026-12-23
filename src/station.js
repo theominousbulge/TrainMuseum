@@ -121,6 +121,7 @@ floorMesh.rotation.x = -PI / 2; floorMesh.position.set(-16.5, 0, 6); floorMesh.r
     for (const i of [3, 7, 11]) { const a = s * (A0 + i * da), [x, z] = on(a, IN - .12), [lx, lz] = on(a, IN - .3); b.box(K.oak, .14, CEIL - 1.9, .5, x, CEIL / 2 + .4, z, 0, -a); b.lathe(M.brass, [[.04, 0], [.12, .12], [.04, .24]], lx, 2.9, lz); b.sphere(K.frost, .13, lx, 3.27, lz); }
     for (const a of [OPEN, PI * 45 / 180]) { const [x, z] = on(s * a, IN + .05); column(b, x, z, BEAM + .02, .42, K.marble, 0, -s * a); solid(x - .7, x + .7, z - .7, z + .7, 99); }
   }
+  for (const s of [-1, 1]) { b.box(K.dark, .3, CEIL, 13.2, ROOM + .15, CEIL / 2, s * (HALF + 6.4)); b.box(K.dark, 42, CEIL, .3, -2.4, CEIL / 2, s * 28.85); } // outer walls, out of sight: they keep the evening sun off the ring
   b.box(K.dark, 44, .3, 58, -3.4, CEIL + .15, 0); b.add(new THREE.TorusGeometry(IN * .55, .1, 8, 90), K.gold, CX, CEIL - .06, 0, PI / 2);
   // one unbroken beam round the whole room, carried by the columns: gold bead, plain band, little blocks, cornice
   const ring = (m, pts) => b.lathe(m, pts.flatMap((p, i) => i && i < pts.length - 1 ? [p, p] : [p]), CX, 0, 0, 0, 0, 0, 144), Y = BEAM, F = IN - .45, O = IN + .6;
@@ -137,7 +138,7 @@ floorMesh.rotation.x = -PI / 2; floorMesh.position.set(-16.5, 0, 6); floorMesh.r
 
 // ---------- sky and light ----------
 { const m = new THREE.Mesh(new THREE.SphereGeometry(200, 32, 20), new THREE.MeshBasicMaterial({ side: THREE.BackSide, depthWrite: false, map: canvasTex(64, 1024, (c, w, h) => { const q = c.createLinearGradient(0, 0, 0, h * .5); for (const [p, k] of [[0, '#0b1433'], [.4, '#1b2a5c'], [.64, '#46457f'], [.8, '#93588a'], [.91, '#d9795f'], [1, '#f6a45a']]) q.addColorStop(p, k); c.fillStyle = q; c.fillRect(0, 0, w, h * .5 + 2); c.fillStyle = '#14131f'; c.fillRect(0, h * .505, w, h); }) })); m.material.color.setScalar(1.35); scene.add(m); }
-const sun = new THREE.DirectionalLight(0xff9a58, 3.2); sun.position.set(-99, 24, 24); sun.target.position.set(-33, 0, 10); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -26, right: 30, top: 36, bottom: -14, near: 20, far: 150 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .05; sun.shadow.autoUpdate = false; sun.shadow.needsUpdate = true; scene.add(sun, sun.target);
+const sun = new THREE.DirectionalLight(0xff9a58, 3.2); sun.position.set(-99, 24, 24); sun.target.position.set(-33, 0, 10); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -36, right: 30, top: 36, bottom: -14, near: 20, far: 150 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .05; sun.shadow.autoUpdate = false; sun.shadow.needsUpdate = true; scene.add(sun, sun.target);
 const hemi = new THREE.HemisphereLight(0xaab0dc, 0x8a6248, 1.1); scene.add(hemi);
 for (const [x, y, z, k, d] of [[ST.XC, 6.2, 2, 46, 22], [ST.XC, 6.2, 13, 46, 22], [ST.XC, 6.2, 24, 46, 22], [-26.5, 2.9, 0, 9, 9], [-16, 5, -6, 42, 18], [-16, 5, 6, 42, 18], [5, 6, 0, 60, 22]]) { const p = new THREE.PointLight(0xffb766, k, d, 1.6); p.position.set(x, y, z); scene.add(p); }
 M.bulb.emissiveIntensity = 5.5; M.headlamp.emissiveIntensity = 2.2;
