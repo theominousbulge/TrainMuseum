@@ -20,6 +20,7 @@ Updated 22 December 2026. Rough versions of everything planned so far are in. Fr
 | `src/travellers.js` | People, posters, sunbeams and station sounds |
 | `src/superpower.js` | Berkshire and Big Boy, built from one pattern |
 | `src/hills.js` | The Berkshires and Sherman Hill miniatures, built from one pattern |
+| `src/scenery.js` | The shared scenery kit: trees, rocks, grass, houses, animals |
 | `src/tunnels.js` | Tunnel hills and stone arches for the miniatures |
 | `src/plaque.js`, `src/player.js`, `src/shadows.js` | Plaques; walking and the frame cap; shadows on the miniatures |
 
@@ -35,13 +36,13 @@ Updated 22 December 2026. Rough versions of everything planned so far are in. Fr
 - Depot travellers who talk, posters, sunbeams, quiet station sounds.
 - A lamp swell at each reveal.
 - Picture quality can now climb back up once after dropping.
-- Old hall and unused trains removed. They are still in git on `main`.
+- Old hall and unused trains removed. They are still in git under the tag `original-hall`.
 
 ## Where polish would show most
 
 1. **Berkshire and Big Boy**: rivets, piping, a proper Big Boy front end, more valve gear. The three older engines are far more detailed.
 2. **Statues and travellers**: simple shapes, best from a few steps away. Nobody moves yet.
-3. **The two new miniatures**: finer trees and rocks, smoother snow, something special happening mid-run like the golden spike.
+3. **The two newer miniatures**: something special happening mid-run like the golden spike.
 4. **Dark engines in a dim room**: Big Boy's front end is lost in shadow.
 5. **The ring itself**: gears, steam, warning lamps and a rumble, now that the motion works.
 6. **Tenders**: the tails could trail off behind the side curtain.
