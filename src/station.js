@@ -1,6 +1,6 @@
 // The station, first rough version: a small beaux-arts depot of the 1920s, a passage, and the turntable showroom.
-// Everything is measured from the middle of the turntable (0, 0, 0). Visitors see the stage from the west, looking along +x.
-const ST = { X0: -48, X1: -30, Z0: -4, Z1: 28, XC: -39, H: 8, RISE: 4.6, DOOR: 2.2, SPRING: 3.6, ROOM: -23, HALF: 16.2, CEIL: 10.5, R: 15.1, SHELL: 14.7, OPEN: PI * 70 / 180, DAIS: .72 };
+// Visitors look along +x. The round auction room stands still, centred on (CX, 0, 0) with radius IN; the ring of exhibits sweeps round it, out to OUT.
+const ST = { X0: -48, X1: -30, Z0: -4, Z1: 28, XC: -39, H: 8, RISE: 4.6, DOOR: 2.2, SPRING: 3.6, ROOM: -23, HALF: 16.2, CEIL: 10.5, CX: -13.2, IN: 9.8, OUT: 27.5, OPEN: PI * 66 / 180, DAIS: .72 };
 const depot = new THREE.Group(), showroom = new THREE.Group(); scene.add(depot, showroom); const clocks = [];
 
 // ---------- materials ----------
@@ -108,26 +108,30 @@ floorMesh.rotation.x = -PI / 2; floorMesh.position.set(-16.5, 0, 6); floorMesh.r
 })();
 
 // ---------- the showroom ----------
+// A still, round auction room. The front is open between -OPEN and OPEN; the rest is solid wall, and the ring is only make-believe behind it.
 (() => {
-  const b = new Builder(), { ROOM, HALF, CEIL, DOOR, SPRING, R } = ST, D = .4;
+  const b = new Builder(), { ROOM, HALF, CEIL, DOOR, SPRING, CX, IN, OUT, OPEN } = ST, D = .4, on = (a, r) => [CX + Math.cos(a) * r, Math.sin(a) * r];
   const w = new THREE.Shape(); w.moveTo(-HALF, 0); w.lineTo(HALF, 0); w.lineTo(HALF, CEIL); w.lineTo(-HALF, CEIL); w.closePath(); w.holes.push(archHole(new THREE.Path(), 0, DOOR, .001, SPRING)); b.add(new THREE.ExtrudeGeometry(w, { depth: D, bevelEnabled: false, curveSegments: 24 }), K.damask, ROOM, 0, 0, 0, PI / 2); moulding(b, DOOR, SPRING, .3, .14, ROOM + D, 0, PI / 2); for (const s of [-1, 1]) solid(ROOM, ROOM + D, s > 0 ? DOOR : -HALF, s > 0 ? HALF : -DOOR, 99);
-  for (const s of [-1, 1]) { b.box(K.damask, -ROOM, CEIL, D, ROOM / 2, CEIL / 2, s * (HALF + .2)); b.box(K.oak, -ROOM, 1.3, .1, ROOM / 2, .65, s * (HALF - .03)); b.box(K.gold, -ROOM, .07, .16, ROOM / 2, 1.33, s * (HALF - .05)); b.box(K.trim, -ROOM, .5, .5, ROOM / 2, CEIL - .3, s * (HALF - .2)); b.box(K.gold, -ROOM, .08, .56, ROOM / 2, CEIL - .58, s * (HALF - .2)); solid(ROOM, 20, s > 0 ? HALF - .1 : -HALF - 1, s > 0 ? HALF + 1 : -HALF + .1, 99);
-    for (const x of [-20.4, -16.6, -12.8]) { b.box(K.oak, .5, CEIL - 1.9, .12, x, CEIL / 2 + .4, s * (HALF - .05)); if (x > -20) { b.lathe(M.brass, [[.04, 0], [.12, .12], [.04, .24]], x, 2.9, s * (HALF - .2)); b.sphere(K.frost, .13, x, 3.27, s * (HALF - .2)); } }
-    column(b, -4.2, s * 15.55, CEIL - .6, .5, K.marble); solid(-5, -3.4, s > 0 ? 14.7 : -HALF, s > 0 ? HALF : -14.7, 99); // the turntable is seen between these two
+  for (const s of [-1, 1]) {
+    const A0 = OPEN, A1 = PI - .235, n = 16, da = (A1 - A0) / n, arc = (m, h, t, y, r) => { for (let i = 0; i < n; i++) { const a = s * (A0 + (i + .5) * da), [x, z] = on(a, r); b.box(m, t, h, r * da + .04, x, y, z, 0, -a); } };
+    arc(K.damask, CEIL, .2, CEIL / 2, IN + .1); arc(K.oak, 1.3, .1, .65, IN - .03); arc(K.gold, .07, .16, 1.33, IN - .05); arc(K.trim, .5, .5, CEIL - .3, IN - .2); arc(K.gold, .08, .56, CEIL - .58, IN - .2);
+    for (const i of [3, 7, 11]) { const a = s * (A0 + i * da), [x, z] = on(a, IN - .12), [lx, lz] = on(a, IN - .3); b.box(K.oak, .14, CEIL - 1.9, .5, x, CEIL / 2 + .4, z, 0, -a); b.lathe(M.brass, [[.04, 0], [.12, .12], [.04, .24]], lx, 2.9, lz); b.sphere(K.frost, .13, lx, 3.27, lz); }
+    for (const a of [OPEN, PI * 45 / 180]) { const [x, z] = on(s * a, IN + .1); column(b, x, z, CEIL - .6, .42, K.marble); solid(x - .7, x + .7, z - .7, z + .7, 99); }
+    // the side curtain the exhibits vanish through
+    const pos = [], idx = [], uv = [], N = 260, ca = Math.cos(OPEN), sa = Math.sin(OPEN); for (let i = 0; i <= N; i++) { const r = lerp(IN + .2, OUT + .4, i / N), o = .13 * Math.sin(r * 11) + .06 * Math.sin(r * 4.3), x = CX + ca * r - sa * o, z = s * (sa * r + ca * o); pos.push(x, .03, z, x, CEIL, z); uv.push(r, 0, r, 3); if (i) { const k = i * 2; idx.push(k - 2, k, k - 1, k, k + 1, k - 1); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); b.add(g, K.velvet);
   }
-  for (let i = 0; i < 40; i++) { const a = -PI / 2 + (i + .5) / 40 * PI, q = HALF + .1; b.box(K.damask, .1, CEIL, q * PI / 40 + .05, Math.cos(a) * q, CEIL / 2, Math.sin(a) * q, 0, -a); }
-  b.box(K.dark, 42, .3, HALF * 2 + 1, -3.4, CEIL + .15, 0); for (let x = -21; x < 0; x += 3) b.box(K.oak, .3, .3, HALF * 2, x, CEIL - .12, 0); for (const r of [R, R - .5]) b.add(new THREE.TorusGeometry(r, .12, 8, 80), K.gold, 0, CEIL - .1, 0, PI / 2);
-  b.box(K.carpet, 6.3, .016, 3, -20, .008, 0); b.box(K.carpet, 2.2, .016, 28, -16.9, .009, 0); for (const s of [-1, 1]) b.box(K.gold, 6.3, .018, .08, -20, .009, s * 1.4);
-  b.add(new THREE.TorusGeometry(R + .1, .07, 8, 120), M.brass, 0, 0, 0, PI / 2);
+  b.box(K.dark, 44, .3, 58, -3.4, CEIL + .15, 0); for (const [r, t] of [[IN, .2], [IN - .6, .1], [IN * .55, .1]]) b.add(new THREE.TorusGeometry(r, t, 8, 90), K.gold, CX, CEIL - .1, 0, PI / 2);
+  b.box(K.carpet, 5.6, .016, 3, -20.2, .008, 0); b.cyl(K.carpet, 5, 5, .017, CX, .009, 0, 'y', 72); b.add(new THREE.TorusGeometry(4.8, .05, 4, 90), K.gold, CX, .0, 0, PI / 2); b.add(new THREE.TorusGeometry(IN + .1, .08, 8, 140), M.brass, CX, 0, 0, PI / 2);
   // gilt chairs for the bidders, and the auctioneer's desk
-  for (const s of [-1, 1]) { for (const x of [-20.6, -19.1]) { for (let i = 0; i < 8; i++) { const z = s * (3.2 + i * 1.15); b.box(K.velvet, .46, .08, .46, x, .48, z); for (const q of [-.2, .2]) { for (const p of [-.2, .2]) b.cyl(K.gold, .018, .014, .45, x + q, .22, z + p, 'y', 6); b.cyl(K.gold, .016, .018, .55, x - .21, .76, z + q, 'y', 6); } b.add(new THREE.TorusGeometry(.17, .022, 6, 20), K.gold, x - .21, .86, z, 0, PI / 2); b.sphere(K.velvet, .15, x - .21, .86, z, .25, 1, 1); } solid(x - .26, x + .26, Math.min(s * 2.9, s * 11.6), Math.max(s * 2.9, s * 11.6), .5); } }
-  { const x = -16.4, z = -12.6; b.box(K.oak, .7, 1.1, .9, x, .55, z); b.box(K.oak, .75, .06, 1.0, x - .02, 1.15, z, 0, 0, .18); b.box(K.gold, .02, .6, .6, x - .36, .58, z); b.cyl(K.oak, .05, .05, .13, x, 1.26, z, 'x', 14); b.rod(K.oak, .014, V3(x, 1.25, z), V3(x, 1.22, z + .28)); solid(x - .4, x + .4, z - .5, z + .5, 1.2); interact.push({ pos: V3(x, 1.2, z), r: 2.6, label: () => 'Bang the gavel', act() { for (const d of [0, .28, .7]) { Snd.tone(210, { type: 'triangle', vol: .3, r: .1, delay: d }); Snd.hiss({ f: 900, vol: .3, r: .05, delay: d }); } toast('Going once, going twice... not for sale'); } }); }
+  for (const s of [-1, 1]) for (const x of [-20, -18.4]) for (let i = 0; i < 5; i++) { const z = s * (2.6 + i * 1.1); if (Math.hypot(x - CX, z) > IN - .9) continue; b.box(K.velvet, .46, .08, .46, x, .48, z); for (const q of [-.2, .2]) { for (const p of [-.2, .2]) b.cyl(K.gold, .018, .014, .45, x + q, .22, z + p, 'y', 6); b.cyl(K.gold, .016, .018, .55, x - .21, .76, z + q, 'y', 6); } b.add(new THREE.TorusGeometry(.17, .022, 6, 20), K.gold, x - .21, .86, z, 0, PI / 2); b.sphere(K.velvet, .15, x - .21, .86, z, .25, 1, 1); solid(x - .26, x + .26, z - .28, z + .28, .5); }
+  { const x = -14, z = -7.6; b.box(K.oak, .7, 1.1, .9, x, .55, z); b.box(K.oak, .75, .06, 1.0, x - .02, 1.15, z, 0, 0, .18); b.box(K.gold, .02, .6, .6, x - .36, .58, z); b.cyl(K.oak, .05, .05, .13, x, 1.26, z, 'x', 14); b.rod(K.oak, .014, V3(x, 1.25, z), V3(x, 1.22, z + .28)); solid(x - .4, x + .4, z - .5, z + .5, 1.2); interact.push({ pos: V3(x, 1.2, z), r: 2.6, label: () => 'Bang the gavel', act() { for (const d of [0, .28, .7]) { Snd.tone(210, { type: 'triangle', vol: .3, r: .1, delay: d }); Snd.hiss({ f: 900, vol: .3, r: .05, delay: d }); } toast('Going once, going twice... not for sale'); } }); }
   showroom.add(trueScale(b.build(), SCALE));
 })();
 
 // ---------- sky and light ----------
 { const m = new THREE.Mesh(new THREE.SphereGeometry(200, 32, 20), new THREE.MeshBasicMaterial({ side: THREE.BackSide, depthWrite: false, map: canvasTex(64, 1024, (c, w, h) => { const q = c.createLinearGradient(0, 0, 0, h * .5); for (const [p, k] of [[0, '#0b1433'], [.4, '#1b2a5c'], [.64, '#46457f'], [.8, '#93588a'], [.91, '#d9795f'], [1, '#f6a45a']]) q.addColorStop(p, k); c.fillStyle = q; c.fillRect(0, 0, w, h * .5 + 2); c.fillStyle = '#14131f'; c.fillRect(0, h * .505, w, h); }) })); m.material.color.setScalar(1.35); scene.add(m); }
-const sun = new THREE.DirectionalLight(0xff9a58, 3.2); sun.position.set(-99, 24, 24); sun.target.position.set(-33, 0, 10); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 22, bottom: -14, near: 20, far: 130 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .05; sun.shadow.autoUpdate = false; sun.shadow.needsUpdate = true; scene.add(sun, sun.target);
+const sun = new THREE.DirectionalLight(0xff9a58, 3.2); sun.position.set(-99, 24, 24); sun.target.position.set(-33, 0, 10); sun.castShadow = true; Object.assign(sun.shadow.camera, { left: -26, right: 30, top: 36, bottom: -14, near: 20, far: 150 }); sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0006; sun.shadow.normalBias = .05; sun.shadow.autoUpdate = false; sun.shadow.needsUpdate = true; scene.add(sun, sun.target);
 const hemi = new THREE.HemisphereLight(0xaab0dc, 0x8a6248, 1.1); scene.add(hemi);
-for (const [x, y, z, k, d] of [[ST.XC, 6.2, 2, 46, 22], [ST.XC, 6.2, 13, 46, 22], [ST.XC, 6.2, 24, 46, 22], [-26.5, 2.9, 0, 9, 9], [-17, 5, -11.5, 66, 20], [-17, 5, 11.5, 66, 20]]) { const p = new THREE.PointLight(0xffb766, k, d, 1.6); p.position.set(x, y, z); scene.add(p); }
+for (const [x, y, z, k, d] of [[ST.XC, 6.2, 2, 46, 22], [ST.XC, 6.2, 13, 46, 22], [ST.XC, 6.2, 24, 46, 22], [-26.5, 2.9, 0, 9, 9], [-16, 5, -6, 42, 18], [-16, 5, 6, 42, 18], [5, 6, 0, 60, 22]]) { const p = new THREE.PointLight(0xffb766, k, d, 1.6); p.position.set(x, y, z); scene.add(p); }
 M.bulb.emissiveIntensity = 5.5; M.headlamp.emissiveIntensity = 2.2;

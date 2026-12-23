@@ -16,7 +16,7 @@
   figure(XC + 1.6, 9.4, PI * .75, { coat: C.navy, say: '"They only ever show one at a time. Keeps you guessing."' }); figure(XC + 2.5, 8.5, -PI * .25, { coat: C.plum, hat: C.plum, lady: true, say: '"I have come to see the big one. Everybody has."' });
   figure(X1 - 2.6, 7.2, PI / 2, { coat: C.grey, say: '"Steam! Says so right there on the front page."' }); figure(X1 - 1.1, 3.3, -PI / 2 - .3, { coat: C.black, hat: C.navy, say: '"This way to the turntable, please. Mind the step."' });
   figure(XC - 5.02, 21, -PI / 2, { coat: C.green, sit: true }); figure(XC - 5.02, 5.9, -PI / 2, { coat: C.cream, hat: C.plum, lady: true, sit: true, say: '"My train left in 1925. I do hope it comes back."' }); figure(XC - 4.18, 4.2, PI / 2, { coat: C.grey, sit: true });
-  for (const [x, z, o] of [[-20.6, 4.35, { coat: C.black }], [-19.1, -5.5, { coat: C.plum, hat: C.plum, lady: true }], [-20.6, -7.8, { coat: C.camel }], [-19.1, 9, { coat: C.navy }]]) figure(x, z, PI / 2, { ...o, sit: true });
+  for (const [x, z, o] of [[-20, 3.7, { coat: C.black }], [-18.4, -4.8, { coat: C.plum, hat: C.plum, lady: true }], [-20, -4.8, { coat: C.camel }], [-18.4, 5.9, { coat: C.navy }]]) figure(x, z, PI / 2, { ...o, sit: true });
   scene.add(b.build());
 
   // posters

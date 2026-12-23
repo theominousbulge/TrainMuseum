@@ -1,40 +1,38 @@
-// The turntable show: one engine at a time, in order of date. Loaded last.
-// The stage has a tall curved screen round its back. Half a turn puts the screen between the visitors and the stage,
-// the next exhibit is put in place behind it, and the second half of the turn reveals it.
-const disc = new THREE.Group(), stage = new THREE.Group(); stage.add(disc); scene.add(stage);
-{
-  const b = new Builder(), { R, SHELL, OPEN, DAIS } = ST, A = PI - OPEN; // the screen covers -A..A, measured from the back
-  const top = new THREE.Mesh(new THREE.CircleGeometry(R, 96), std(0xffffff, .4, 0, { map: canvasTex(2048, 2048, (g, w) => {
-    const c = w / 2; g.fillStyle = '#3c2415'; g.fillRect(0, 0, w, w); g.translate(c, c); for (const [r0, r1, n, l] of [[1, .74, 48, 25], [.7, .4, 32, 31], [.36, 0, 16, 24]]) for (let i = 0; i < n; i++) { g.fillStyle = `hsl(${24 + rnd() * 5},${42 + rnd() * 8}%,${l + rnd() * 7}%)`; g.beginPath(); g.arc(0, 0, r0 * c, i / n * TAU, (i + 1) / n * TAU + .004); g.arc(0, 0, r1 * c, (i + 1) / n * TAU + .004, i / n * TAU, true); g.fill(); }
-    g.setTransform(1, 0, 0, 1, 0, 0); speckle(g, w, w, 16000, .08); }) })); top.rotation.x = -PI / 2; top.position.y = .02; top.receiveShadow = true; disc.add(top); for (const r of [R * .985, R * .72, R * .38]) { const m = new THREE.Mesh(new THREE.RingGeometry(r - .17, r + .17, 128), K.gold); m.rotation.x = -PI / 2; m.position.y = .026; m.receiveShadow = true; disc.add(m); }
-  // the screen: pleated velvet inside, walnut and gold outside
-  const skin = (r, y0, y1, mat, wave) => { const N = 420, pos = [], uv = [], idx = []; for (let i = 0; i <= N; i++) { const a = lerp(-A, A, i / N), q = r + (wave ? .09 * Math.sin(a * 62) + .04 * Math.sin(a * 23 + 1) : 0); pos.push(Math.cos(a) * q, y0, Math.sin(a) * q, Math.cos(a) * q, y1, Math.sin(a) * q); uv.push(a * 3, 0, a * 3, 3); if (i) { const k = i * 2; idx.push(k - 2, k, k - 1, k, k + 1, k - 1); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g; };
-  const wood = std(0x5a3420, .45, .05, { side: THREE.DoubleSide }); b.add(skin(SHELL - .2, .03, 7.6, null, true), K.velvet); b.add(skin(SHELL, .02, 7.7), wood);
-  for (const [r, y, t, m] of [[SHELL + .04, .16, .14, K.oak], [SHELL + .04, 1.5, .05, K.gold], [SHELL + .04, 6.7, .06, K.gold], [SHELL - .05, 7.7, .2, K.gold]]) b.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 61 }, (_, i) => { const a = lerp(-A, A, i / 60); return V3(Math.cos(a) * r, y, Math.sin(a) * r); })), 180, t, 8), m);
-  for (let i = 0; i <= 14; i++) { const a = lerp(-A, A, i / 14), x = Math.cos(a) * (SHELL + .06), z = Math.sin(a) * (SHELL + .06); b.cyl(K.gold, .11, .13, 7.5, x, 3.8, z, 'y', 12); b.sphere(K.gold, .22, x, 7.95, z); if (i < 14) { const m = a + A / 14, q = SHELL + .05; b.add(new THREE.TorusGeometry(.62, .05, 8, 32), K.gold, Math.cos(m) * q, 4.3, Math.sin(m) * q, 0, PI / 2 - m); b.sphere(K.gold, .2, Math.cos(m) * q, 4.3, Math.sin(m) * q, 1, 1, 1); } }
-  { const t = canvasTex(512, 256, (g, w, h) => { g.clearRect(0, 0, w, h); wingedWheel(g, w / 2, h / 2, 56); }, [1, 1]), mat = std(0xffd98a, .4, .6, { map: t, transparent: true, alphaTest: .3 }); for (let i = 0; i < 14; i++) { const a = -A + (i + .5) * A / 7, m = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 1.15), mat); m.position.set(Math.cos(a) * (SHELL + .1), 5.75, Math.sin(a) * (SHELL + .1)); m.rotation.y = PI / 2 - a; disc.add(m); } }
-  // the block the engine stands on
-  b.box(K.oak, 4.2, DAIS, 26.8, 3, DAIS / 2, 0); b.box(K.gold, 4.3, .06, 26.9, 3, DAIS - .04, 0); b.box(K.gold, 4.3, .05, 26.9, 3, .1, 0); for (let i = 0; i < 13; i++) b.box(K.velvet, .03, DAIS - .3, 1.7, .89, DAIS / 2, -12.6 + i * 2.1); for (let z = -13.1; z < 13.3; z += .62) b.box(M.wood, 2.4, .05, .24, 3, DAIS + .02, z); for (const s of [-1, 1]) b.box(M.steel, .07, .1, 26.7, 3 + s * .76, DAIS + RAIL - .05, 0);
-  disc.add(b.build());
-}
-solids.push({ x0: .9, x1: 5.1, z0: -13.4, z1: 13.4, bottom: 0, top: () => 5 }, { x0: -6.3, x1: -2.1, z0: -6.85, z1: .45, bottom: 0, top: () => 1.05 });
+// The show: one engine at a time, in order of date. Loaded last.
+// The auction room stands still. Each exhibit hangs on its own pivot at the middle of that room, so turning the pivot sweeps it round the visitors.
+// It leaves through one side curtain while the next arrives through the other, and is simply not drawn once it is out of sight.
+const stage = new THREE.Group(), STEP = PI * 2 / 3, HIDE = PI * 102 / 180, block = new THREE.Group(); scene.add(stage); // HIDE: Big Boy is wholly behind the curtain by this angle
+const ringMove = (() => {
+  const b = new Builder(), k = new Builder(), { CX, IN, OUT, OPEN, DAIS } = ST, A = OPEN + .02, FOLD = PI / 15, top = OUT + .5;
+  const map = canvasTex(2048, 2048, (g, w) => { const c = w / 2; g.translate(c, c); for (const [r0, r1, n, l] of [[1, .8, 60, 27], [.8, .56, 60, 21], [.56, 0, 30, 28]]) for (let i = 0; i < n; i++) { g.fillStyle = `hsl(${24 + rnd() * 5},${42 + rnd() * 8}%,${l + (i % 2) * 6 + rnd() * 3}%)`; g.beginPath(); g.arc(0, 0, r0 * c, i / n * TAU, (i + 1) / n * TAU + .003); g.arc(0, 0, r1 * c, (i + 1) / n * TAU + .003, i / n * TAU, true); g.fill(); } g.setTransform(1, 0, 0, 1, 0, 0); speckle(g, w, w, 16000, .08); }, [1, 1]); map.center.set(.5, .5);
+  const floor = new THREE.Mesh(new THREE.RingGeometry(IN + .1, OUT, 96, 1, -A, A * 2), std(0xffffff, .4, 0, { map })); floor.rotation.x = -PI / 2; floor.position.set(CX, .02, 0); floor.receiveShadow = true; stage.add(floor);
+  for (const r of [IN + .5, OUT * .56, OUT * .8]) { const m = new THREE.Mesh(new THREE.RingGeometry(r - .12, r + .12, 128, 1, -A, A * 2), K.gold); m.rotation.x = -PI / 2; m.position.set(CX, .026, 0); m.receiveShadow = true; stage.add(m); }
+  // the back curtain: folds and gold posts repeat every FOLD, so it only ever has to turn that far and start again
+  const pos = [], uv = [], idx = [], N = 900, E = A + FOLD * 1.5; for (let i = 0; i <= N; i++) { const a = lerp(-E, E, i / N), q = OUT + .16 * Math.sin(a * 60) + .07 * Math.sin(a * 150); pos.push(Math.cos(a) * q, .02, Math.sin(a) * q, Math.cos(a) * q, ST.CEIL, Math.sin(a) * q); uv.push(a * 3, 0, a * 3, 3); if (i) { const j = i * 2; idx.push(j - 2, j, j - 1, j, j + 1, j - 1); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); b.add(g, K.velvet);
+  for (let i = -6; i <= 6; i++) { const a = i * FOLD, r = OUT - .35, x = Math.cos(a) * r, z = Math.sin(a) * r; b.cyl(K.gold, .13, .16, 8.4, x, 4.2, z, 'y', 12); b.sphere(K.gold, .28, x, 8.6, z); b.cyl(K.gold, .3, .34, .3, x, .15, z, 'y', 16); } const curtain = b.build(); curtain.position.x = CX; stage.add(curtain);
+  // the block an engine stands on; every exhibit carries its own copy
+  const X = 8; k.box(K.oak, 4.2, DAIS, 26.8, X, DAIS / 2, 0); k.box(K.gold, 4.3, .06, 26.9, X, DAIS - .04, 0); k.box(K.gold, 4.3, .05, 26.9, X, .1, 0); for (let i = 0; i < 13; i++) k.box(K.velvet, .03, DAIS - .3, 1.7, X - 2.11, DAIS / 2, -12.6 + i * 2.1); for (let z = -13.1; z < 13.3; z += .62) k.box(M.wood, 2.4, .05, .24, X, DAIS + .02, z); for (const s of [-1, 1]) k.box(M.steel, .07, .1, 26.7, X + s * .76, DAIS + RAIL - .05, 0); block.add(k.build());
+  let total = 0; return d => { total += d; map.rotation = total % TAU; curtain.rotation.y = total % FOLD; };
+})();
+solids.push({ x0: 5.9, x1: 10.1, z0: -13.4, z1: 13.4, bottom: 0, top: () => 5 }, { x0: -1.3, x1: 2.9, z0: -6.85, z1: .45, bottom: 0, top: () => 1.05 });
 
 // ---------- the exhibits, oldest first ----------
 const EX = [];
-const TX = -4.2, TZ = -3.2, EX_X = 3, regulator = ['closed', 'easy', 'half', 'full steam'];
+const TX = .8, TZ = -3.2, EX_X = 8, regulator = ['closed', 'easy', 'half', 'full steam'];
 function exhibit(o) {
   const i = EX.length, at = V3(EX_X, ST.DAIS, o.z), g = new THREE.Group(), s = o.s = { notch: 0, speed: 0, chuff: 0, blow: 0, flip: false }, on = () => turn.i === i && !turn.on, eng = o.eng, t = o.table;
-  const lever = new Builder(), stand = new Builder(), LX = -.1, LZ = o.leverZ; Object.assign(o, { g, at, i }); disc.add(g);
+  const lever = new Builder(), stand = new Builder(), LX = 4.9, LZ = o.leverZ; Object.assign(o, { g, at, i }); const pivot = o.pivot = new THREE.Group(); pivot.position.x = ST.CX; g.position.x = -ST.CX; pivot.add(g); g.add(block.clone()); stage.add(pivot); pivot.updateMatrixWorld(true);
   eng.g.position.copy(at); g.add(eng.g); const old = t.group.matrixWorld.clone().invert(); t.group.position.set(TX, 0, TZ); t.group.rotation.y = -PI / 2; g.add(t.group); t.group.updateWorldMatrix(true, true); for (const v of t.stacks) v.applyMatrix4(old).applyMatrix4(t.group.matrixWorld); t.group.traverse(m => m.layers.set(1)); // too small to matter in the floor reflection
   stand.lathe(M.walnut, [[.2, 0], [.2, .06], [.13, .12], [.11, .8], [.17, .92]], LX, 0, LZ); stand.cyl(M.brightwork, .19, .19, .04, LX, .94, LZ, 'y', 28); lever.rod(M.rods, .018, V3(0, 0, 0), V3(0, .34, 0)); lever.sphere(M.red, .045, 0, .37, 0); o.lever = lever.build(); o.lever.position.set(LX, .95, LZ); g.add(stand.build(), o.lever);
-  for (const [x, z, ...text] of [[-2.6, 3.1, ...o.about], [-7.5, -7.6, ...o.scene]]) { const p = plaque(x, z, -PI / 2, ...text); solids.pop(); g.add(p.g); p.item.when = on; p.g.traverse(m => { if (m.material && m.material.map && m.geometry.type === 'PlaneGeometry') { m.material.color.setScalar(x > -5 ? .3 : .8); m.material.roughness = .95; m.material.metalness = 0; } }); }
+  for (const [x, z, ...text] of [[2.4, 3.1, ...o.about], [-2.5, -7.6, ...o.scene]]) { const p = plaque(x, z, -PI / 2, ...text); solids.pop(); g.add(p.g); p.item.when = on; p.g.traverse(m => { if (m.material && m.material.map && m.geometry.type === 'PlaneGeometry') { m.material.color.setScalar(x > 0 ? .3 : .8); m.material.roughness = .95; m.material.metalness = 0; } }); }
   const press = (pos, r, min, label, act) => interact.push({ pos, r, min, label, act, when: on });
   press(V3(LX, 1.2, LZ), 2.7, .84, () => 'Regulator: ' + regulator[s.notch], () => { s.notch = (s.notch + 1) % 4; Snd.clink(s.notch); Snd.hiss({ f: 1800, vol: .12, r: .8 }); if (s.notch === 1) toast(o.running); });
   press(at.clone().add(eng.whistle || eng.valve), 7.5, .95, () => o.blowLabel, () => { s.blow = 1.6; o.blow(); }); press(V3(TX - 2.1, 1.1, TZ + 1.5), 2.7, .8, o.pressLabel, o.press);
   EX.push(o);
 }
 const chirp = (...f) => f.forEach(q => Snd.tone(q, { type: 'triangle', vol: .06, a: .05, hold: .35, r: .2 })), whistle = f => () => { f.forEach(q => Snd.tone(q, { type: 'triangle', vol: .12, a: .1, hold: 1.3, r: .6, bend: .83 })); Snd.hiss({ f: 1900, q: .8, vol: .08, a: .05, hold: 1.3, r: .4 }); };
-const turn = { i: 0, to: 0, dir: 1, t: 0, on: false, swapped: true, SECS: 8.5, n: 0, cue: 0 };
+const turn = { i: 0, to: 0, dir: 1, t: 0, on: false, SECS: 7.5, n: 0, cue: 0 };
 exhibit({ name: 'ROCKET', year: '1829', eng: buildRocket(), table: sankey, z: 5, leverZ: 5.6, key: 480, lamp: 44, running: 'Rocket is running on rollers', blowLabel: 'Lift the safety valve', blow: () => Snd.hiss({ f: 3400, q: .6, vol: .2, a: .04, hold: 1.2, r: .6 }), speeds: [0, 1.2, 2.8, 5.5],
   about: ['Rocket', '0-2-2, built 1829', 'Built by Robert Stephenson and Company, Rocket won the Rainhill Trials of October 1829. Many small tubes through the boiler made steam quickly, exhaust blown up the chimney pulled the fire along with it, and the pistons drove the wheels directly. Most steam engines that followed kept all three ideas. She has no whistle, because engines did not carry them yet.'],
   scene: ['Sankey Viaduct', 'Lancashire, opened 1830', 'Nine sandstone arches carried the Liverpool and Manchester Railway over the Sankey valley. They stand so tall because sailing barges called flats used the canal below, and their masts had to pass underneath. The line opened on 15 September 1830. Press the red button on the table to send the trains across, and again to bring them back.'],
@@ -58,14 +56,14 @@ exhibit({ name: 'BIG BOY', year: '1941', eng: buildBigBoy(), table: sherman, z: 
 berkshires.onDone = sherman.onDone = () => { Snd.crowd.cheer(); toast('Over the top, right on time'); }; sankey.onDone = () => Snd.crowd.cheer(); horseshoe.onDone = () => { Snd.crowd.cheer(); toast('Over the mountain, and nobody spilled the coal'); }; promontory.onMeet = () => { Snd.crowd.hooray(); Snd.tone(1760, { vol: .16, r: 1.4 }); toast('The telegraph sends one word to the nation: DONE'); };
 
 // ---------- lamps on the stage ----------
-const key = mkSpot(-5.5, 9.2, 8, EX_X, 2.4, 1, 170, .86, 2048), lamp = mkSpot(TX - 1.3, 5.6, TZ, TX, .9, TZ, 30, .98, 2048), fill = new THREE.SpotLight(0xffb878, 170, 26, .85, .9, 1.7); fill.position.set(-7, 8.6, -9); fill.target.position.set(EX_X, 1.8, -5); scene.add(fill, fill.target);
+const key = mkSpot(-.5, 9.2, 8, EX_X, 2.4, 1, 170, .86, 2048), lamp = mkSpot(TX - 1.3, 5.6, TZ, TX, .9, TZ, 30, .98, 2048), fill = new THREE.SpotLight(0xffb878, 170, 26, .85, .9, 1.7); fill.position.set(-2, 8.6, -9); fill.target.position.set(EX_X, 1.8, -5); scene.add(fill, fill.target);
 
 // ---------- the board above the stage, and the desk with the two buttons ----------
 const board = (() => {
   const c = document.createElement('canvas'); c.width = 1600; c.height = 300; const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(8, 1.5), std(0xffffff, .5, 0, { map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: .35 })), b = new Builder(); m.position.set(-4.2, 8.75, 0); m.rotation.y = -PI / 2; scene.add(m); b.box(K.oak, .1, 1.7, 8.2, -4.14, 8.75, 0); for (const s of [-1, 1]) b.rod(M.brass, .03, V3(-4.14, 9.5, s * 3), V3(-4.14, ST.CEIL, s * 3)); stage.add(b.build());
   return (year, name, i) => { const g = c.getContext('2d'); g.fillStyle = '#0f2b21'; g.fillRect(0, 0, 1600, 300); goldBorder(g, 1600, 300, 16); g.textAlign = 'center'; g.textBaseline = 'middle'; const text = i < 0 ? name : `${year}  ·  ${name}`; fitFont(g, text, 1300, 118, 'bold'); g.fillStyle = goldFill(g, 70, 190); g.fillText(text, 800, 128); EX.forEach((_, k) => { g.beginPath(); g.arc(800 + (k - (EX.length - 1) / 2) * 70, 226, 13, 0, TAU); g.lineWidth = 4; g.strokeStyle = '#d9a94a'; g.stroke(); if (k === i) { g.fillStyle = '#ffdf90'; g.fill(); } }); tex.needsUpdate = true; };
 })();
-const DESK = -16.4, glow = [-1, 1].map(s => {
+const DESK = -9.6, glow = [-1, 1].map(s => {
   const mat = std(0x7a1512, .35, .1, { emissive: 0xff5a20, emissiveIntensity: 0 }), m = new THREE.Mesh(new THREE.CylinderGeometry(.115, .125, .07, 32), mat); m.position.set(DESK - .06, 1.075, s * .3); m.rotation.z = .3; scene.add(m);
   const a = new THREE.Mesh(new THREE.CircleGeometry(.075, 3), std(0xfff0c8, .5, 0, { emissive: 0xffe0a0, emissiveIntensity: .5 })); a.position.set(DESK - .072, 1.114, s * .3); a.quaternion.setFromEuler(new THREE.Euler(0, 0, .3)).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-PI / 2, 0, s > 0 ? -PI / 2 : PI / 2))); scene.add(a);
   interact.push({ pos: V3(DESK - .06, 1.1, s * .3), r: 2.3, min: .9, label: () => turn.on ? 'The floor is turning' : !EX[turn.i + s] ? (s < 0 ? 'This is where the story starts' : 'This is where the story ends') : s < 0 ? `Back to ${EX[turn.i - 1].year}` : `On to ${EX[turn.i + 1].year}`, act: () => go(s) }); return { s, mat, m };
@@ -74,13 +72,13 @@ const DESK = -16.4, glow = [-1, 1].map(s => {
 
 // ---------- turning ----------
 // Only ever one step: there is no way to name an engine further along, and the ends do not join up.
-const onDisc = () => Math.hypot(P.pos.x, P.pos.z) < ST.R + .35;
+const onDisc = () => Math.hypot(P.pos.x - ST.CX, P.pos.z) > ST.IN - .35 && P.pos.x > ST.CX;
 function go(d) {
   if (turn.on) return; if (!EX[turn.i + d]) { Snd.clink(0); toast(d < 0 ? 'Rocket is the first. There is nothing before her' : 'Big Boy is the last. After her came the diesels'); return; }
-  if (onDisc()) { toast('Please step off the turntable first'); return; }
-  Object.assign(turn, { to: turn.i + d, dir: d, t: 0, on: true, swapped: false }); for (const e of EX) e.s.notch = 0; Snd.clink(2); Snd.bell(); Snd.hiss({ f: 130, q: .8, vol: .5, a: 1.2, hold: turn.SECS - 3, r: 1.6 }); Snd.hiss({ f: 420, q: 3, vol: .06, a: 1, hold: turn.SECS - 3, r: 1.4 }); board('', 'PLEASE STAND CLEAR', -1);
+  if (onDisc()) { toast('Please step back into the auction room first'); return; }
+  Object.assign(turn, { to: turn.i + d, dir: d, t: 0, on: true, was: 0 }); for (const e of EX) e.s.notch = 0; Snd.clink(2); Snd.bell(); Snd.hiss({ f: 130, q: .8, vol: .5, a: 1.2, hold: turn.SECS - 3, r: 1.6 }); Snd.hiss({ f: 420, q: 3, vol: .06, a: 1, hold: turn.SECS - 3, r: 1.4 }); board('', 'PLEASE STAND CLEAR', -1);
 }
-function show(i) { turn.i = i; for (const e of EX) e.g.visible = e.i === i; watchShadows(lamp, EX[i].table); lamp.userData.cache.group = EX[i].table.group; key.shadow.needsUpdate = lamp.shadow.needsUpdate = true; }
+function show(i) { turn.i = turn.to = i; for (const e of EX) { e.g.visible = e.i === i; e.pivot.rotation.y = 0; } watchShadows(lamp, EX[i].table); lamp.userData.cache.group = EX[i].table.group; key.shadow.needsUpdate = lamp.shadow.needsUpdate = true; }
 // The auctioneer uses a voice already on the computer, never one fetched from the internet. Silent if there is none.
 const AUCTIONEER = true;
 function announce(x) {
@@ -90,12 +88,12 @@ function announce(x) {
 }
 function updateTurn(dt) {
   turn.cue = Math.max(0, turn.cue - dt / 3);
-  if (!turn.on) return; turn.t = Math.min(1, turn.t + dt / turn.SECS); const t = turn.t, e = t * t * t * (t * (t * 6 - 15) + 10); disc.rotation.y = -turn.dir * TAU * e;
-  if (!turn.swapped && e >= .5) { turn.swapped = true; show(turn.to); }
+  if (!turn.on) return; turn.t = Math.min(1, turn.t + dt / turn.SECS); const t = turn.t, e = t * t * t * (t * (t * 6 - 15) + 10), a = EX[turn.i], n = EX[turn.to];
+  a.pivot.rotation.y = turn.dir * STEP * e; n.pivot.rotation.y = -turn.dir * STEP * (1 - e); for (const q of [a, n]) q.g.visible = Math.abs(q.pivot.rotation.y) < HIDE; ringMove(turn.dir * STEP * (e - turn.was)); turn.was = e;
   if (turn.n++ % 2 === 0) key.shadow.needsUpdate = lamp.shadow.needsUpdate = true;
-  if (t === 1) { turn.on = false; disc.rotation.y = 0; key.shadow.needsUpdate = lamp.shadow.needsUpdate = true; const x = EX[turn.i]; board(x.year, x.name, turn.i); Snd.clink(1); Snd.hiss({ f: 1500, vol: .12, r: .9 }); turn.cue = 1; announce(x); }
+  if (t === 1) { turn.on = false; show(turn.to); const x = EX[turn.i]; board(x.year, x.name, turn.i); Snd.clink(1); Snd.hiss({ f: 1500, vol: .12, r: .9 }); turn.cue = 1; announce(x); }
 }
-blockers.push((x, z) => { const r = Math.hypot(x, z); if (turn.on) return r < ST.R + .25; if (r < ST.SHELL - .6 || r > ST.R + .3) return false; return Math.abs(Math.atan2(z, -x)) > ST.OPEN - .04; });
+blockers.push((x, z) => { const dx = x - ST.CX, r = Math.hypot(dx, z); if (x < ST.ROOM + .6 || dx < 0 && Math.abs(z) < ST.DOOR || r < ST.IN - .45) return false; return turn.on || Math.abs(Math.atan2(z, dx)) > ST.OPEN - .4 / r || r > ST.OUT - .9; });
 
 // ---------- opening view, and the loop ----------
 Object.assign(P.pos, { x: ST.XC, y: 0, z: 25.6 }); P.yaw = 0; P.pitch = .07;
@@ -113,8 +111,8 @@ function update(dt) {
   T += dt; if (state.on) { movePlayer(dt); placeCamera(); pickTarget(); if (cardPos && cardPos.distanceTo(P.pos) > 2.2) { $('card').classList.remove('show'); cardPos = null; } } else if (!state.t0 && TOUR.update()) begin();
   tickClocks(); if (state.on) ambience(dt); updateTurn(dt); updateExhibit(dt); updateParticles(dt); for (const g of glow) g.mat.emissiveIntensity = lerp(g.mat.emissiveIntensity, !turn.on && EX[turn.i + g.s] ? 1.6 + .5 * Math.sin(T * 3) : 0, Math.min(1, dt * 6));
   // warm and bright in the depot, hushed in the showroom; the stage lamps sink while the floor turns
-  mood = lerp(mood, smooth(-28, -22, P.pos.x), 1 - Math.exp(-dt * 4)); scene.environmentIntensity = lerp(.6, .5, mood); hemi.intensity = lerp(.65, .5, mood); const dim = turn.on ? 1 - .6 * Math.sin(PI * turn.t) : 1 + .45 * Math.sin(PI * turn.cue), x = EX[turn.i]; key.intensity = x.key * dim; lamp.intensity = x.lamp * dim; fill.intensity = x.key * (x.i > 2 ? .8 : .33) * dim;
-  const look = -Math.sin(P.yaw) * Math.cos(P.pitch); depot.visible = !(P.pos.x > -21.5 && look > .85); stage.visible = P.pos.x > ST.X1 || P.pos.z < 15; // draw only the rooms that can be seen
+  mood = lerp(mood, smooth(-28, -22, P.pos.x), 1 - Math.exp(-dt * 4)); scene.environmentIntensity = lerp(.6, .5, mood); hemi.intensity = lerp(.65, .5, mood); const e2 = turn.on ? smooth(.3, .7, turn.t) : 0, nx = EX[turn.to], dim = turn.on ? 1 - .25 * Math.sin(PI * turn.t) : 1 + .45 * Math.sin(PI * turn.cue), x = EX[turn.i]; const f = q => q.key * (q.i > 2 ? .8 : .33); key.intensity = lerp(x.key, nx.key, e2) * dim; lamp.intensity = lerp(x.lamp, nx.lamp, e2) * dim; fill.intensity = lerp(f(x), f(nx), e2) * dim;
+  const look = -Math.sin(P.yaw) * Math.cos(P.pitch); depot.visible = !(P.pos.x > -21.5 && look > .85); stage.visible = showroom.visible = P.pos.x > ST.X1 || P.pos.z < 15; // draw only the rooms that can be seen
 }
 function loop(now) {
   requestAnimationFrame(loop); if (!frameDue(now)) return; const real = (now - last) / 1000; last = now; update(clamp(real, 0, .05)); pMat.uniforms.h.value = renderer.domElement.height / (2 * Math.tan(camera.fov * PI / 360)); renderFrame();
