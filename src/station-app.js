@@ -1,20 +1,41 @@
 // The show: one engine at a time, in order of date. Loaded last.
 // The auction room stands still. Each exhibit hangs on its own pivot at the middle of that room, so turning the pivot sweeps it round the visitors.
-// It leaves through one side curtain while the next arrives through the other, and is simply not drawn once it is out of sight.
-const stage = new THREE.Group(), STEP = PI * 2 / 3, HIDE = PI * 110 / 180, block = new THREE.Group(); scene.add(stage); // HIDE: Big Boy is wholly behind the curtain by this angle
+// Ropes draw the side curtains back, it leaves through one opening while the next arrives through the other, and the curtains close again.
+const stage = new THREE.Group(), STEP = PI * 2 / 3, HIDE = PI * 110 / 180, block = new THREE.Group(); scene.add(stage); // HIDE: seen from the depot, an exhibit past this angle would poke through the wall
+const PELMET = std(0xc9983c, .5, .6, { side: THREE.DoubleSide });
 const ringMove = (() => {
-  const b = new Builder(), k = new Builder(), { CX, IN, OUT, OPEN, DAIS } = ST, A = OPEN + .02, FOLD = PI / 15, top = OUT + .5;
+  const b = new Builder(), k = new Builder(), { CX, IN, OUT, OPEN, DAIS } = ST, A = 1.97, FOLD = PI / 15, top = OUT + .5;
   const map = canvasTex(2048, 2048, (g, w) => { const c = w / 2; g.translate(c, c); for (const [r0, r1, n, l] of [[1, .8, 60, 27], [.8, .56, 60, 21], [.56, 0, 30, 28]]) for (let i = 0; i < n; i++) { g.fillStyle = `hsl(${24 + rnd() * 5},${42 + rnd() * 8}%,${l + (i % 2) * 6 + rnd() * 3}%)`; g.beginPath(); g.arc(0, 0, r0 * c, i / n * TAU, (i + 1) / n * TAU + .003); g.arc(0, 0, r1 * c, (i + 1) / n * TAU + .003, i / n * TAU, true); g.fill(); } g.setTransform(1, 0, 0, 1, 0, 0); speckle(g, w, w, 16000, .08); }, [1, 1]); map.center.set(.5, .5);
   const floor = new THREE.Mesh(new THREE.RingGeometry(IN + .1, OUT, 96, 1, -A, A * 2), std(0xffffff, .4, 0, { map })); floor.rotation.x = -PI / 2; floor.position.set(CX, .02, 0); floor.receiveShadow = true; stage.add(floor);
   for (const r of [IN + .5, OUT * .56, OUT * .8]) { const m = new THREE.Mesh(new THREE.RingGeometry(r - .12, r + .12, 128, 1, -A, A * 2), K.gold); m.rotation.x = -PI / 2; m.position.set(CX, .026, 0); m.receiveShadow = true; stage.add(m); }
   // the back curtain: folds and gold posts repeat every FOLD, so it only ever has to turn that far and start again
-  const pos = [], uv = [], idx = [], N = 900, E = A + FOLD * 1.5; for (let i = 0; i <= N; i++) { const a = lerp(-E, E, i / N), q = OUT + .16 * Math.sin(a * 60) + .07 * Math.sin(a * 150); pos.push(Math.cos(a) * q, .02, Math.sin(a) * q, Math.cos(a) * q, ST.CEIL, Math.sin(a) * q); uv.push(a * 3, 0, a * 3, 3); if (i) { const j = i * 2; idx.push(j - 2, j, j - 1, j, j + 1, j - 1); } }
+  const pos = [], uv = [], idx = [], N = 900, E = A; for (let i = 0; i <= N; i++) { const a = lerp(-E, E, i / N), q = OUT + .16 * Math.sin(a * 60) + .07 * Math.sin(a * 150); pos.push(Math.cos(a) * q, .02, Math.sin(a) * q, Math.cos(a) * q, ST.CEIL, Math.sin(a) * q); uv.push(a * 3, 0, a * 3, 3); if (i) { const j = i * 2; idx.push(j - 2, j, j - 1, j, j + 1, j - 1); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); b.add(g, K.velvet);
-  for (let i = -6; i <= 6; i++) { const a = i * FOLD, r = OUT - .35, x = Math.cos(a) * r, z = Math.sin(a) * r; b.cyl(K.gold, .13, .16, 8.4, x, 4.2, z, 'y', 12); b.sphere(K.gold, .28, x, 8.6, z); b.cyl(K.gold, .3, .34, .3, x, .15, z, 'y', 16); } const curtain = b.build(); curtain.position.x = CX; stage.add(curtain);
+  for (let i = -8; i <= 8; i++) { const a = i * FOLD, r = OUT - .35, x = Math.cos(a) * r, z = Math.sin(a) * r; b.cyl(K.gold, .13, .16, 8.4, x, 4.2, z, 'y', 12); b.sphere(K.gold, .28, x, 8.6, z); b.cyl(K.gold, .3, .34, .3, x, .15, z, 'y', 16); } const curtain = b.build(); curtain.position.x = CX; stage.add(curtain);
+  { // a scalloped pelmet hides the top of the back curtain
+    const v = new Builder(), R = OUT - .75, band = (m, r, y0, y1) => { const p = [], q = [], w = [], n = 480; for (let i = 0; i <= n; i++) { const a = lerp(-A, A, i / n), x = Math.cos(a) * r, z = Math.sin(a) * r, c = Math.abs(Math.cos(a * 15)); p.push(x, y0(c), z, x, y1(c), z); w.push(a * 9, 0, a * 9, .5); if (i) { const j = i * 2; q.push(j - 2, j, j - 1, j, j + 1, j - 1); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(w, 2)); g.setIndex(q); g.computeVertexNormals(); v.add(g, m); };
+    const low = c => ST.CEIL - 1.75 + .75 * (1 - Math.sqrt(1 - c * c * .98)); band(K.velvet, R, low, () => ST.CEIL); band(PELMET, R - .02, c => low(c) - .06, c => low(c) + .1); v.add(new THREE.TorusGeometry(R - .1, .13, 8, 160, A * 2), K.gold, 0, ST.CEIL - .16, 0, PI / 2, 0, -A); const m = v.build(); m.position.x = CX; m.traverse(o => { o.castShadow = false; }); stage.add(m); }
   // the block an engine stands on; every exhibit carries its own copy
   const X = 8; k.box(K.oak, 4.2, DAIS, 26.8, X, DAIS / 2, 0); k.box(K.gold, 4.3, .06, 26.9, X, DAIS - .04, 0); k.box(K.gold, 4.3, .05, 26.9, X, .1, 0); for (let i = 0; i < 13; i++) k.box(K.velvet, .03, DAIS - .3, 1.7, X - 2.11, DAIS / 2, -12.6 + i * 2.1); for (let z = -13.1; z < 13.3; z += .62) k.box(M.wood, 2.4, .05, .24, X, DAIS + .02, z); for (const s of [-1, 1]) k.box(M.steel, .07, .1, 26.7, X + s * .76, DAIS + RAIL - .05, 0); block.add(k.build());
   let total = 0; return d => { total += d; map.rotation = total % TAU; curtain.rotation.y = total % FOLD; };
 })();
+// The two side curtains. Each hangs from a rail along the edge of the opening and is gathered toward the visitors by a rope at waist height.
+const drapes = [-1, 1].map(s => {
+  const { CX, IN, OUT, OPEN, CEIL } = ST, R0 = IN + .3, R1 = OUT + .35, N = 248, H = 9, TIE = .27, TOP = CEIL - .3, ca = Math.cos(OPEN), sa = Math.sin(OPEN), pos = new Float32Array((N + 1) * (H + 1) * 3), uv = [], idx = [];
+  const at = (r, o, y) => V3(CX + ca * r - sa * o, y, s * (sa * r + ca * o)); // r: along the opening, o: behind it (negative is the visitors' side)
+  for (let i = 0; i <= N; i++) for (let j = 0; j <= H; j++) { uv.push(i / N * 17.8, j / H * 3); if (i && j) { const k = i * (H + 1) + j, l = k - H - 1; idx.push(l - 1, k - 1, l, k - 1, k, l); } }
+  const g = new THREE.BufferGeometry(), attr = new THREE.BufferAttribute(pos, 3), m = new THREE.Mesh(g, K.velvet); g.setAttribute('position', attr); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); m.receiveShadow = true; m.frustumCulled = false; stage.add(m);
+  const fixed = new Builder(), hook = at(IN - .1, -.62, 2.75), wheel = at(IN - .1, -.62, 5.4), end = at(R1, 0, CEIL - .22); fixed.rod(K.gold, .07, at(R0 - .3, 0, CEIL - .22), end, 10); fixed.sphere(K.gold, .16, end.x, end.y, end.z);
+  for (const p of [hook, wheel]) { fixed.sphere(M.brass, .11, p.x, p.y, p.z); const q = at(IN + .05, -.3, p.y); fixed.rod(M.brass, .035, p, q, 8); } fixed.rod(K.gold, .022, hook, wheel, 6); stage.add(fixed.build());
+  const cord = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 8), K.gold), line = cord.clone(), t = new Builder(); t.sphere(K.gold, .09, 0, 0, 0); t.lathe(K.gold, [[.13, -.5], [.1, -.2], [.06, -.08], [.03, 0]], 0, 0, 0, 0, 0, 0, 14); const tassel = t.build(); stage.add(cord, line, tassel);
+  const span = (o, a, b, w) => { o.position.copy(a).lerp(b, .5); o.scale.set(w, Math.max(.01, a.distanceTo(b)), w); o.quaternion.setFromUnitVectors(V3(0, 1, 0), b.clone().sub(a).normalize()); }, d = { k: -1, edge: R1, pull(k) {
+    if (k === d.k) return; d.k = k; let n = 0; const tie = clamp(k * 1.4, 0, 1);
+    for (let i = 0; i <= N; i++) { const u = i / N, f = .13 * Math.sin(u * 196) + .06 * Math.sin(u * 77), f2 = Math.sin(u * 196);
+      for (let j = 0; j <= H; j++) { const v = j / H, away = Math.min(1, Math.abs(v - TIE) / .5), q = clamp(k * 1.4 - away * .4, 0, 1), w = .5 + 1.05 * smooth(0, 1, away), r = lerp(lerp(R0, R1, u), R0 + w * u, q), o = lerp(f, f2 * (.16 + .16 * away) - .18 * (1 - away), q); pos[n++] = CX + ca * r - sa * o; pos[n++] = lerp(.03, TOP, v); pos[n++] = s * (sa * r + ca * o); } }
+    d.edge = lerp(R1, R0 + 1.55, clamp(k * 1.4 - .4, 0, 1)); attr.needsUpdate = true; g.computeVertexNormals(); span(cord, hook, at(lerp(R1, R0 + .56, tie), lerp(-.24, -.42, tie), 2.75), lerp(.03, .055, tie));
+    const drop = at(IN - .1, -.74, lerp(4.9, 1.5, tie)); tassel.position.copy(drop); span(line, at(IN - .1, -.74, 5.4), drop, .022);
+  } }; d.pull(0); return d;
+});
 solids.push({ x0: 5.9, x1: 10.1, z0: -13.4, z1: 13.4, bottom: 0, top: () => 5 }, { x0: -3.65, x1: 3.65, z0: -2.05, z1: 2.05, cx: .8, cz: -3.2, r: -PI / 2, bottom: 0, top: () => 1.03 - DROP });
 
 const DROP = .38, tableSolid = solids[solids.length - 1]; // DROP: how far the tables are sunk into the floor, to look down on them
@@ -62,7 +83,7 @@ const key = mkSpot(-.5, 9.2, 8, EX_X, 2.4, 1, 170, .86, 2048), lamp = mkSpot(TX 
 
 // ---------- the board above the stage, and the desk with the two buttons ----------
 const board = (() => {
-  const c = document.createElement('canvas'); c.width = 1600; c.height = 300; const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(8, 1.5), std(0xffffff, .5, 0, { map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: .35 })), b = new Builder(); m.position.set(-4.2, 8.75, 0); m.rotation.y = -PI / 2; scene.add(m); b.box(K.oak, .1, 1.7, 8.2, -4.14, 8.75, 0); for (const s of [-1, 1]) b.rod(M.brass, .03, V3(-4.14, 9.5, s * 3), V3(-4.14, ST.CEIL, s * 3)); stage.add(b.build());
+  const c = document.createElement('canvas'); c.width = 1600; c.height = 300; const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(8, 1.5), std(0xffffff, .5, 0, { map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: .35 })), b = new Builder(); m.position.set(-4.2, 8.4, 0); m.rotation.y = -PI / 2; scene.add(m); b.box(K.oak, .1, 1.7, 8.2, -4.14, 8.4, 0); for (const s of [-1, 1]) b.rod(M.brass, .03, V3(-4.14, 9.2, s * 3), V3(-4.14, 9.42, s * 3)); stage.add(b.build());
   return (year, name, i) => { const g = c.getContext('2d'); g.fillStyle = '#0f2b21'; g.fillRect(0, 0, 1600, 300); goldBorder(g, 1600, 300, 16); g.textAlign = 'center'; g.textBaseline = 'middle'; const text = i < 0 ? name : `${year}  ·  ${name}`; fitFont(g, text, 1300, 118, 'bold'); g.fillStyle = goldFill(g, 70, 190); g.fillText(text, 800, 128); EX.forEach((_, k) => { g.beginPath(); g.arc(800 + (k - (EX.length - 1) / 2) * 70, 226, 13, 0, TAU); g.lineWidth = 4; g.strokeStyle = '#d9a94a'; g.stroke(); if (k === i) { g.fillStyle = '#ffdf90'; g.fill(); } }); tex.needsUpdate = true; };
 })();
 const DESK = -9.6, glow = [-1, 1].map(s => {
@@ -90,10 +111,11 @@ function standClear(d) {
   const c = Snd.ctx; if (!c) return; Snd.tone(659, { vol: .1, r: .7 }); Snd.tone(523, { vol: .1, r: .9, delay: .35 }); if (spoken[d]) return; spoken[d] = true; if (!voiceBuf) { const raw = atob(STAND_CLEAR), n = raw.length >> 1; voiceBuf = c.createBuffer(1, n, 16000); const d = voiceBuf.getChannelData(0); for (let i = 0; i < n; i++) { const v = raw.charCodeAt(i * 2) | raw.charCodeAt(i * 2 + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } }
   const src = c.createBufferSource(), hp = c.createBiquadFilter(), lp = c.createBiquadFilter(), g = c.createGain(); src.buffer = voiceBuf; hp.type = 'highpass'; hp.frequency.value = 320; lp.type = 'lowpass'; lp.frequency.value = 3600; g.gain.value = 1.1; src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(Snd.out); src.start(c.currentTime + .85);
 }
+const drape = s => { const k = smooth(.05, 1.75, s); for (const d of drapes) d.pull(k); }; // s: seconds since the floor started, or until it stops
 function updateTurn(dt) {
   turn.cue = Math.max(0, turn.cue - dt / 3);
   if (!turn.on) return; turn.t = Math.min(1, turn.t + dt / turn.SECS); const t = turn.t, e = t * t * t * (t * (t * 6 - 15) + 10), a = EX[turn.i], n = EX[turn.to];
-  a.pivot.rotation.y = turn.dir * STEP * e; n.pivot.rotation.y = -turn.dir * STEP * (1 - e); for (const q of [a, n]) q.g.visible = Math.abs(q.pivot.rotation.y) < HIDE; ringMove(turn.dir * STEP * (e - turn.was)); turn.was = e;
+  a.pivot.rotation.y = turn.dir * STEP * e; n.pivot.rotation.y = -turn.dir * STEP * (1 - e); for (const q of [a, n]) q.g.visible = P.pos.x > ST.ROOM || Math.abs(q.pivot.rotation.y) < HIDE; drape(Math.min(t, 1 - t) * turn.SECS); ringMove(turn.dir * STEP * (e - turn.was)); turn.was = e;
   if (turn.n++ % 2 === 0) key.shadow.needsUpdate = lamp.shadow.needsUpdate = true;
   if (t === 1) { turn.on = false; show(turn.to); const x = EX[turn.i]; board(x.year, x.name, turn.i); dong(); turn.cue = 1; }
 }

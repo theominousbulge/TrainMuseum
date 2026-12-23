@@ -19,12 +19,12 @@ const SCALE = new Map([[K.lime, 4.8], [K.marble, 2.4], [K.damask, 1.5]]);
 
 // ---------- ornament ----------
 const fluted = (() => { const g = new THREE.CylinderGeometry(.88, 1, 1, 80, 1, true), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const a = Math.atan2(p.getZ(i), p.getX(i)), k = 1 - .07 * Math.pow(Math.abs(Math.sin(a * 10)), .6); p.setX(i, p.getX(i) * k); p.setZ(i, p.getZ(i) * k); } g.computeVertexNormals(); return g; })();
-function column(b, x, z, h, r = .42, shaft = K.lime, y = 0) {
-  b.box(K.trim, r * 2.9, .28, r * 2.9, x, y + .14, z); b.lathe(K.trim, [[r * 1.4, .28], [r * 1.42, .36], [r * 1.15, .42], [r * 1.12, .46], [r * 1.25, .52], [r * 1.05, .6]], x, y, z);
+function column(b, x, z, h, r = .42, shaft = K.lime, y = 0, ry = 0) { // ry turns the square base and cap
+  b.box(K.trim, r * 2.9, .28, r * 2.9, x, y + .14, z, 0, ry); b.lathe(K.trim, [[r * 1.4, .28], [r * 1.42, .36], [r * 1.15, .42], [r * 1.12, .46], [r * 1.25, .52], [r * 1.05, .6]], x, y, z);
   b.add(fluted, shaft, x, y + (h - .5) / 2 + .1, z, 0, 0, 0, V3(r, h - 1.6, r)); const c = y + h - .92;
   b.lathe(K.gold, [[r * .92, 0], [r * 1.0, .04], [r * .9, .08], [r * .92, .35], [r * 1.25, .62], [r * 1.3, .68]], x, c, z, 0, 0, 0, 24);
   for (let i = 0; i < 8; i++) for (const [t, q] of [[0, .22], [.5, .42]]) { const a = (i + t) / 8 * TAU; b.sphere(K.gold, .1, x + Math.cos(a) * r * 1.06, c + q, z + Math.sin(a) * r * 1.06, .8, 1.5, .8); }
-  for (const s of [-1, 1]) for (const q of [-1, 1]) b.add(new THREE.TorusGeometry(.1, .045, 8, 16), K.gold, x + s * r * 1.12, c + .6, z + q * r * 1.12, 0, s * q * PI / 4); b.box(K.trim, r * 3, .2, r * 3, x, y + h - .12, z);
+  for (const s of [-1, 1]) for (const q of [-1, 1]) b.add(new THREE.TorusGeometry(.1, .045, 8, 16), K.gold, x + r * 1.12 * (s * Math.cos(ry) + q * Math.sin(ry)), c + .6, z + r * 1.12 * (q * Math.cos(ry) - s * Math.sin(ry)), 0, s * q * PI / 4 + ry); b.box(K.trim, r * 3, .2, r * 3, x, y + h - .12, z, 0, ry);
 }
 // A robed figure holding a lamp. Folds are pressed into a turned shape.
 function statue(b, x, z, ry, y = 0, s = 1) {
@@ -113,19 +113,21 @@ floorMesh.rotation.x = -PI / 2; floorMesh.position.set(-16.5, 0, 6); floorMesh.r
 // ---------- the showroom ----------
 // A still, round auction room. The front is open between -OPEN and OPEN; the rest is solid wall, and the ring is only make-believe behind it.
 (() => {
-  const b = new Builder(), { ROOM, HALF, CEIL, DOOR, SPRING, CX, IN, OUT, OPEN } = ST, D = .4, on = (a, r) => [CX + Math.cos(a) * r, Math.sin(a) * r];
+  const BEAM = 9.38, b = new Builder(), { ROOM, HALF, CEIL, DOOR, SPRING, CX, IN, OUT, OPEN } = ST, D = .4, on = (a, r) => [CX + Math.cos(a) * r, Math.sin(a) * r];
   const w = new THREE.Shape(); w.moveTo(-HALF, 0); w.lineTo(HALF, 0); w.lineTo(HALF, CEIL); w.lineTo(-HALF, CEIL); w.closePath(); w.holes.push(archHole(new THREE.Path(), 0, DOOR, .001, SPRING)); b.add(new THREE.ExtrudeGeometry(w, { depth: D, bevelEnabled: false, curveSegments: 24 }), K.damask, ROOM, 0, 0, 0, PI / 2); moulding(b, DOOR, SPRING, .32, .24, ROOM + D, 0, PI / 2); jambs(b, DOOR, 0, SPRING, .32, .24, ROOM + D, 0, 1); for (const s of [-1, 1]) solid(ROOM, ROOM + D, s > 0 ? DOOR : -HALF, s > 0 ? HALF : -DOOR, 99);
   for (const s of [-1, 1]) {
     const A0 = OPEN, A1 = PI - .235, n = 16, da = (A1 - A0) / n, arc = (m, h, t, y, r) => { for (let i = 0; i < n; i++) { const a = s * (A0 + (i + .5) * da), [x, z] = on(a, r); b.box(m, t, h, r * da + .04, x, y, z, 0, -a); } };
-    arc(K.damask, CEIL, .2, CEIL / 2, IN + .1); arc(K.oak, 1.3, .1, .65, IN - .03); arc(K.gold, .07, .16, 1.33, IN - .05); arc(K.trim, .5, .5, CEIL - .3, IN - .2); arc(K.gold, .08, .56, CEIL - .58, IN - .2);
-    if (s > 0) for (let i = -2; i <= 2; i++) { const a = PI + i * .094, w = .094 * IN + .04; for (const [m, h, t, y] of [[K.trim, .5, .5, CEIL - .3], [K.gold, .08, .56, CEIL - .58]]) { const [x, z] = on(a, IN - .2); b.box(m, t, h, w, x, y, z, 0, -a); } } // carry the cornice across above the door
+    arc(K.damask, CEIL, .2, CEIL / 2, IN + .1); arc(K.oak, 1.3, .1, .65, IN - .03); arc(K.gold, .07, .16, 1.33, IN - .05);
     for (const i of [3, 7, 11]) { const a = s * (A0 + i * da), [x, z] = on(a, IN - .12), [lx, lz] = on(a, IN - .3); b.box(K.oak, .14, CEIL - 1.9, .5, x, CEIL / 2 + .4, z, 0, -a); b.lathe(M.brass, [[.04, 0], [.12, .12], [.04, .24]], lx, 2.9, lz); b.sphere(K.frost, .13, lx, 3.27, lz); }
-    for (const a of [OPEN, PI * 45 / 180]) { const [x, z] = on(s * a, IN + .1); column(b, x, z, CEIL - .6, .42, K.marble); solid(x - .7, x + .7, z - .7, z + .7, 99); }
-    // the side curtain the exhibits vanish through
-    const pos = [], idx = [], uv = [], N = 260, ca = Math.cos(OPEN), sa = Math.sin(OPEN); for (let i = 0; i <= N; i++) { const r = lerp(IN + .2, OUT + .4, i / N), o = .13 * Math.sin(r * 11) + .06 * Math.sin(r * 4.3), x = CX + ca * r - sa * o, z = s * (sa * r + ca * o); pos.push(x, .03, z, x, CEIL, z); uv.push(r, 0, r, 3); if (i) { const k = i * 2; idx.push(k - 2, k, k - 1, k, k + 1, k - 1); } }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); b.add(g, K.velvet);
+    for (const a of [OPEN, PI * 45 / 180]) { const [x, z] = on(s * a, IN + .05); column(b, x, z, BEAM + .02, .42, K.marble, 0, -s * a); solid(x - .7, x + .7, z - .7, z + .7, 99); }
   }
-  b.box(K.dark, 44, .3, 58, -3.4, CEIL + .15, 0); for (const [r, t] of [[IN, .2], [IN - .6, .1], [IN * .55, .1]]) b.add(new THREE.TorusGeometry(r, t, 8, 90), K.gold, CX, CEIL - .1, 0, PI / 2);
+  b.box(K.dark, 44, .3, 58, -3.4, CEIL + .15, 0); b.add(new THREE.TorusGeometry(IN * .55, .1, 8, 90), K.gold, CX, CEIL - .06, 0, PI / 2);
+  // one unbroken beam round the whole room, carried by the columns: gold bead, plain band, little blocks, cornice
+  const ring = (m, pts) => b.lathe(m, pts.flatMap((p, i) => i && i < pts.length - 1 ? [p, p] : [p]), CX, 0, 0, 0, 0, 0, 144), Y = BEAM, F = IN - .45, O = IN + .6;
+  ring(K.gold, [[F - .07, Y + .1], [F - .07, Y], [O, Y]]); ring(K.trim, [[O, Y], [O, CEIL], [F, CEIL], [F, Y + .1], [F - .07, Y + .1]]); ring(K.gold, [[F, Y + .5], [F - .06, Y + .5], [F - .06, Y + .44], [F, Y + .44]]);
+  ring(K.trim, [[F - .22, CEIL - .14], [F - .22, CEIL - .3], [F, CEIL - .3]]); ring(K.gold, [[F - .42, CEIL], [F - .42, CEIL - .05], [F - .34, CEIL - .1], [F - .22, CEIL - .14]]);
+  for (let i = 0; i < 132; i++) { const a = i / 132 * TAU, [x, z] = on(a, F - .07); b.box(K.trim, .16, .17, .22, x, CEIL - .39, z, 0, -a); }
+  for (let i = 0; i < 20; i++) { const a = (i + .5) / 20 * TAU, [x, z] = on(a, (IN * .55 + F - .4) / 2); b.box(K.gold, F - .4 - IN * .55, .05, .07, x, CEIL - .02, z, 0, -a); } // ribs on the ceiling
   b.box(K.carpet, 5.6, .016, 3, -20.2, .008, 0); b.cyl(K.carpet, 5, 5, .017, CX, .009, 0, 'y', 72); b.add(new THREE.TorusGeometry(4.8, .05, 4, 90), K.gold, CX, .0, 0, PI / 2); b.add(new THREE.TorusGeometry(IN + .1, .08, 8, 140), M.brass, CX, 0, 0, PI / 2);
   // gilt chairs for the bidders, and the auctioneer's desk
   for (const s of [-1, 1]) for (const x of [-20, -18.4]) for (let i = 0; i < 5; i++) { const z = s * (2.6 + i * 1.1); if (Math.hypot(x - CX, z) > IN - .9) continue; b.box(K.velvet, .46, .08, .46, x, .48, z); for (const q of [-.2, .2]) { for (const p of [-.2, .2]) b.cyl(K.gold, .018, .014, .45, x + q, .22, z + p, 'y', 6); b.cyl(K.gold, .016, .018, .55, x - .21, .76, z + q, 'y', 6); } b.add(new THREE.TorusGeometry(.17, .022, 6, 20), K.gold, x - .21, .86, z, 0, PI / 2); b.sphere(K.velvet, .15, x - .21, .86, z, .25, 1, 1); solid(x - .26, x + .26, z - .28, z + .28, .5); }
