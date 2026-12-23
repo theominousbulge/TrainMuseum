@@ -36,10 +36,8 @@ function buildCrowd(people, group, height, trackZ, { stay = false, look = null }
 Snd.crowd = {
   voice(f, delay, hold, vol, bend) { Snd.tone(f, { type: 'sawtooth', vol, a: .05, hold, r: .16, delay, lp: 1500, bend }); },
   murmur() { for (let i = 0; i < 26; i++) this.voice(420 + Math.random() * 420, Math.random() * 2.4, .03 + Math.random() * .07, .012, .85 + Math.random() * .3); },
-  cheer() { for (let i = 0; i < 16; i++) this.voice(440 + Math.random() * 380, Math.random() * .35, .4 + Math.random() * .4, .013, .74); Snd.hiss({ f: 1250, q: .7, vol: .05, a: .2, hold: .5, r: .6 }); for (let i = 0; i < 36; i++) Snd.hiss({ f: 1700 + Math.random() * 1500, q: 1.6, vol: .03, a: .002, r: .035, delay: .3 + Math.random() * 2.2 }); },
-  hooray() { // hip, hip, hooray, three times over
-    for (let r = 0; r < 3; r++) { const t = r * 1.75; for (let i = 0; i < 9; i++) { const f = 430 + Math.random() * 330, d = Math.random() * .05; this.voice(f, t + d, .05, .014, 1.1); this.voice(f, t + .3 + d, .05, .014, 1.1); this.voice(f * 1.12, t + .62 + d, .5 + Math.random() * .15, .017, .72); } Snd.hiss({ f: 1250, q: .7, vol: .06, a: .16, hold: .4, r: .4, delay: t + .6 }); }
-    for (let i = 0; i < 70; i++) Snd.hiss({ f: 1700 + Math.random() * 1500, q: 1.6, vol: .035, a: .002, r: .035, delay: 1 + Math.random() * 5.5 });
-    for (let i = 0; i < 5; i++) Snd.tone(1500, { vol: .025, a: .04, hold: .12, r: .2, delay: 2 + i * .9 + Math.random() * .3, bend: .6 }); // whistles
+  cheer() { // a roar that swells and settles, with applause running through it: soft noise only, no single voices to stick out
+    for (let i = 0; i < 46; i++) { const u = i / 46, d = u * 2.6 + Math.random() * .3; Snd.hiss({ f: 520 + Math.random() * 1150, q: 1.6 + Math.random() * 1.6, vol: .16 * Math.sin(Math.PI * Math.min(1, .22 + u * .78)), a: .22, hold: .25 + Math.random() * .35, r: .7, delay: d }); }
+    Snd.hiss({ f: 950, q: .5, vol: .18, a: .6, hold: 1.5, r: 2 }); for (let i = 0; i < 120; i++) { const d = .3 + Math.pow(Math.random(), 1.3) * 4.2; Snd.hiss({ f: 1100 + Math.random() * 1300, q: 1.1, vol: .11 * (1 - d / 5.2), a: .002, r: .045, delay: d }); }
   },
 };

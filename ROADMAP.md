@@ -16,7 +16,7 @@ Updated 22 December 2026. Rough versions of everything planned so far are in. Fr
 | File | What it holds |
 |---|---|
 | `src/station.js` | Depot, passage and showroom. Sizes are in `ST` at the top |
-| `src/station-app.js` | Turntable, buttons, lamps, auctioneer. Each engine is one `exhibit({...})` entry |
+| `src/station-app.js` | Turntable, buttons, lamps, announcements. Each engine is one `exhibit({...})` entry |
 | `src/travellers.js` | People, posters, sunbeams and station sounds |
 | `src/superpower.js` | Berkshire and Big Boy, built from one pattern |
 | `src/hills.js` | The Berkshires and Sherman Hill miniatures, built from one pattern |
@@ -25,10 +25,11 @@ Updated 22 December 2026. Rough versions of everything planned so far are in. Fr
 ## Done, rough
 
 - The auction room stands still while exhibits sweep round it on a make-believe ring, leaving and arriving through side curtains. Big Boy (about 26 m without her tender) fits.
+- "Please stand clear" (recorded in `src/voice.js`) when the ring starts, one deep bell when it stops, and one crowd cheer for every miniature.
 - Berkshire and Big Boy without tenders, with running gear, lamps, whistles and plaques.
-- Both miniatures, with two trains each and people.
+- Both newer miniatures, low at the front, set to the left and turned toward the buttons.
 - Depot travellers who talk, posters, sunbeams, quiet station sounds.
-- A lamp swell and a spoken lot number at each reveal.
+- A lamp swell at each reveal.
 - Picture quality can now climb back up once after dropping.
 - Old hall and unused trains removed. They are still in git on `main`.
 

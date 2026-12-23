@@ -1,7 +1,7 @@
 // The show: one engine at a time, in order of date. Loaded last.
 // The auction room stands still. Each exhibit hangs on its own pivot at the middle of that room, so turning the pivot sweeps it round the visitors.
 // It leaves through one side curtain while the next arrives through the other, and is simply not drawn once it is out of sight.
-const stage = new THREE.Group(), STEP = PI * 2 / 3, HIDE = PI * 102 / 180, block = new THREE.Group(); scene.add(stage); // HIDE: Big Boy is wholly behind the curtain by this angle
+const stage = new THREE.Group(), STEP = PI * 2 / 3, HIDE = PI * 110 / 180, block = new THREE.Group(); scene.add(stage); // HIDE: Big Boy is wholly behind the curtain by this angle
 const ringMove = (() => {
   const b = new Builder(), k = new Builder(), { CX, IN, OUT, OPEN, DAIS } = ST, A = OPEN + .02, FOLD = PI / 15, top = OUT + .5;
   const map = canvasTex(2048, 2048, (g, w) => { const c = w / 2; g.translate(c, c); for (const [r0, r1, n, l] of [[1, .8, 60, 27], [.8, .56, 60, 21], [.56, 0, 30, 28]]) for (let i = 0; i < n; i++) { g.fillStyle = `hsl(${24 + rnd() * 5},${42 + rnd() * 8}%,${l + (i % 2) * 6 + rnd() * 3}%)`; g.beginPath(); g.arc(0, 0, r0 * c, i / n * TAU, (i + 1) / n * TAU + .003); g.arc(0, 0, r1 * c, (i + 1) / n * TAU + .003, i / n * TAU, true); g.fill(); } g.setTransform(1, 0, 0, 1, 0, 0); speckle(g, w, w, 16000, .08); }, [1, 1]); map.center.set(.5, .5);
@@ -17,18 +17,20 @@ const ringMove = (() => {
 })();
 solids.push({ x0: 5.9, x1: 10.1, z0: -13.4, z1: 13.4, bottom: 0, top: () => 5 }, { x0: -1.3, x1: 2.9, z0: -6.85, z1: .45, bottom: 0, top: () => 1.05 });
 
+const tableSolid = solids[solids.length - 1]; // the straight tables; canted ones are fenced off below
 // ---------- the exhibits, oldest first ----------
 const EX = [];
 const TX = .8, TZ = -3.2, EX_X = 8, regulator = ['closed', 'easy', 'half', 'full steam'];
+const CANT = [1.2, -7.6, -PI / 2 + .49];
 function exhibit(o) {
   const i = EX.length, at = V3(EX_X, ST.DAIS, o.z), g = new THREE.Group(), s = o.s = { notch: 0, speed: 0, chuff: 0, blow: 0, flip: false }, on = () => turn.i === i && !turn.on, eng = o.eng, t = o.table;
   const lever = new Builder(), stand = new Builder(), LX = 4.9, LZ = o.leverZ; Object.assign(o, { g, at, i }); const pivot = o.pivot = new THREE.Group(); pivot.position.x = ST.CX; g.position.x = -ST.CX; pivot.add(g); g.add(block.clone()); stage.add(pivot); pivot.updateMatrixWorld(true);
-  eng.g.position.copy(at); g.add(eng.g); const old = t.group.matrixWorld.clone().invert(); t.group.position.set(TX, 0, TZ); t.group.rotation.y = -PI / 2; g.add(t.group); t.group.updateWorldMatrix(true, true); for (const v of t.stacks) v.applyMatrix4(old).applyMatrix4(t.group.matrixWorld); t.group.traverse(m => m.layers.set(1)); // too small to matter in the floor reflection
+  eng.g.position.copy(at); g.add(eng.g); const old = t.group.matrixWorld.clone().invert(); const [tx, tz, tr] = o.seat = o.seat || [TX, TZ, -PI / 2], local = (x, y, z) => V3(tx + Math.cos(tr) * x + Math.sin(tr) * z, y, tz - Math.sin(tr) * x + Math.cos(tr) * z); t.group.position.set(tx, 0, tz); t.group.rotation.y = tr; g.add(t.group); t.group.updateWorldMatrix(true, true); for (const v of t.stacks) v.applyMatrix4(old).applyMatrix4(t.group.matrixWorld); t.group.traverse(m => m.layers.set(1)); // too small to matter in the floor reflection
   stand.lathe(M.walnut, [[.2, 0], [.2, .06], [.13, .12], [.11, .8], [.17, .92]], LX, 0, LZ); stand.cyl(M.brightwork, .19, .19, .04, LX, .94, LZ, 'y', 28); lever.rod(M.rods, .018, V3(0, 0, 0), V3(0, .34, 0)); lever.sphere(M.red, .045, 0, .37, 0); o.lever = lever.build(); o.lever.position.set(LX, .95, LZ); g.add(stand.build(), o.lever);
-  for (const [x, z, ...text] of [[2.4, 3.1, ...o.about], [-2.5, -7.6, ...o.scene]]) { const p = plaque(x, z, -PI / 2, ...text); solids.pop(); g.add(p.g); p.item.when = on; p.g.traverse(m => { if (m.material && m.material.map && m.geometry.type === 'PlaneGeometry') { m.material.color.setScalar(x > 0 ? .3 : .8); m.material.roughness = .95; m.material.metalness = 0; } }); }
+  for (const [x, z, ...text] of [[2.4, 3.1, ...o.about], [...(o.sign || [-2.5, -7.6]), ...o.scene]]) { const p = plaque(x, z, -PI / 2, ...text); solids.pop(); g.add(p.g); p.item.when = on; p.g.traverse(m => { if (m.material && m.material.map && m.geometry.type === 'PlaneGeometry') { m.material.color.setScalar(x > 0 ? .3 : .8); m.material.roughness = .95; m.material.metalness = 0; } }); }
   const press = (pos, r, min, label, act) => interact.push({ pos, r, min, label, act, when: on });
   press(V3(LX, 1.2, LZ), 2.7, .84, () => 'Regulator: ' + regulator[s.notch], () => { s.notch = (s.notch + 1) % 4; Snd.clink(s.notch); Snd.hiss({ f: 1800, vol: .12, r: .8 }); if (s.notch === 1) toast(o.running); });
-  press(at.clone().add(eng.whistle || eng.valve), 7.5, .95, () => o.blowLabel, () => { s.blow = 1.6; o.blow(); }); press(V3(TX - 2.1, 1.1, TZ + 1.5), 2.7, .8, o.pressLabel, o.press);
+  press(at.clone().add(eng.whistle || eng.valve), 7.5, .95, () => o.blowLabel, () => { s.blow = 1.6; o.blow(); }); press(local(1.5, 1.1, 2.1), 2.7, .8, o.pressLabel, o.press);
   EX.push(o);
 }
 const chirp = (...f) => f.forEach(q => Snd.tone(q, { type: 'triangle', vol: .06, a: .05, hold: .35, r: .2 })), whistle = f => () => { f.forEach(q => Snd.tone(q, { type: 'triangle', vol: .12, a: .1, hold: 1.3, r: .6, bend: .83 })); Snd.hiss({ f: 1900, q: .8, vol: .08, a: .05, hold: 1.3, r: .4 }); };
@@ -45,15 +47,15 @@ exhibit({ name: 'CONSOLIDATION', year: '1880s', eng: buildConsolidation(), table
   about: ['Consolidation', '2-8-0, first built 1866', 'Eight driving wheels to grip the rail and one small axle to steer. The type took its name from the first of its kind, built for a Pennsylvania coal line in 1866, and became the everyday freight engine of North America. This one is modelled on the Pennsylvania Railroad coal haulers of the 1880s. The square shoulders at the back of the boiler are a Belpaire firebox, which leaves more room for steam above the fire.'],
   scene: ['Horseshoe Curve', 'Near Altoona, opened 1854', 'The Allegheny Mountains were too steep to climb head-on, so the Pennsylvania Railroad bent its line right around the head of a valley to gain height gently. Heavy trains needed extra engines in front and often another pushing behind. A long train can have its two ends passing on opposite sides of the valley. Press the red button on the table to send them round.'],
   pressLabel: () => horseshoe.on ? 'The trains are rounding the curve' : 'Bring Horseshoe Curve to life', press() { if (horseshoe.on) return; horseshoe.start(); Snd.clink(2); Snd.crowd.murmur(); chirp(740, 932); toast('Two pulling, one pushing'); } });
-exhibit({ name: 'BERKSHIRE', year: '1925', eng: buildBerkshire(), table: berkshires, z: .3, leverZ: 7.8, key: 560, lamp: 13, running: 'No. 765 is running on rollers', blowLabel: 'Blow the whistle', blow: whistle([262, 330, 392, 494]), speeds: [0, 1.6, 3.6, 7],
+exhibit({ name: 'BERKSHIRE', year: '1925', eng: buildBerkshire(), table: berkshires, seat: CANT, sign: [-.4, -1.9], z: .3, leverZ: 7.8, key: 560, lamp: 13, running: 'No. 765 is running on rollers', blowLabel: 'Blow the whistle', blow: whistle([262, 330, 392, 494]), speeds: [0, 1.6, 3.6, 7],
   about: ['Berkshire', '2-8-4, first built 1925', 'The first Berkshire introduced what its builder, Lima, called Super-Power: a firebox big enough to make steam as fast as the engine could use it, so a freight train could be heavy and quick at once. Four small wheels at the back carry the extra weight. This one is modelled on Nickel Plate Road 765 of 1944, and is shown without her tender.'],
   scene: ['The Berkshires', 'Western Massachusetts, 1925', 'The first engine of the type was tried out on the Boston and Albany Railroad, whose line climbs through the Berkshire hills. She did so well there that the whole type took the name of the hills. Press the red button on the table to send her over the river.'],
   pressLabel: () => berkshires.on ? 'The trains are running' : 'Send the trains through the snow', press() { if (berkshires.on) return; berkshires.start(); Snd.clink(2); Snd.crowd.murmur(); chirp(620, 780); toast('Fresh snow, and a heavy train'); } });
-exhibit({ name: 'BIG BOY', year: '1941', eng: buildBigBoy(), table: sherman, z: 0, leverZ: 7.8, key: 600, lamp: 26, running: 'No. 4014 is running on rollers', blowLabel: 'Blow the whistle', blow: whistle([208, 262, 311, 415]), speeds: [0, 1.4, 3.2, 6.5],
+exhibit({ name: 'BIG BOY', year: '1941', eng: buildBigBoy(), table: sherman, seat: CANT, sign: [-.4, -1.9], z: 0, leverZ: 7.8, key: 600, lamp: 26, running: 'No. 4014 is running on rollers', blowLabel: 'Blow the whistle', blow: whistle([208, 262, 311, 415]), speeds: [0, 1.4, 3.2, 6.5],
   about: ['Big Boy', '4-8-8-4, built 1941 to 1944', 'Two sets of eight driving wheels under one boiler, with the front set hinged so she could follow a curve. Union Pacific had twenty-five of them, built to lift heavy freight over the mountains of Utah and Wyoming. This is No. 4014, which was restored and steamed again in 2019. With her tender she is about 40 metres long, so the tender had to stay outside.'],
   scene: ['Sherman Hill', 'Wyoming, 1940s', 'West of Cheyenne the Union Pacific climbs to its highest point across bare, windy country. The track lies on pink gravel dug from the hill itself, and wooden fences keep the snow from drifting over the rails. Press the red button on the table to send a train of yellow refrigerator cars up the grade.'],
   pressLabel: () => sherman.on ? 'The trains are running' : 'Send the trains over the hill', press() { if (sherman.on) return; sherman.start(); Snd.clink(2); Snd.crowd.murmur(); chirp(620, 780); toast('Twelve cars of fruit, and one very big engine'); } });
-berkshires.onDone = sherman.onDone = () => { Snd.crowd.cheer(); toast('Over the top, right on time'); }; sankey.onDone = () => Snd.crowd.cheer(); horseshoe.onDone = () => { Snd.crowd.cheer(); toast('Over the mountain, and nobody spilled the coal'); }; promontory.onMeet = () => { Snd.crowd.hooray(); Snd.tone(1760, { vol: .16, r: 1.4 }); toast('The telegraph sends one word to the nation: DONE'); };
+berkshires.onDone = sherman.onDone = () => { Snd.crowd.cheer(); toast('Over the top, right on time'); }; sankey.onDone = () => Snd.crowd.cheer(); horseshoe.onDone = () => { Snd.crowd.cheer(); toast('Over the mountain, and nobody spilled the coal'); }; promontory.onMeet = () => { Snd.crowd.cheer(); Snd.tone(1318, { vol: .06, r: 1.4 }); toast('The telegraph sends one word to the nation: DONE'); };
 
 // ---------- lamps on the stage ----------
 const key = mkSpot(-.5, 9.2, 8, EX_X, 2.4, 1, 170, .86, 2048), lamp = mkSpot(TX - 1.3, 5.6, TZ, TX, .9, TZ, 30, .98, 2048), fill = new THREE.SpotLight(0xffb878, 170, 26, .85, .9, 1.7); fill.position.set(-2, 8.6, -9); fill.target.position.set(EX_X, 1.8, -5); scene.add(fill, fill.target);
@@ -76,23 +78,25 @@ const onDisc = () => Math.hypot(P.pos.x - ST.CX, P.pos.z) > ST.IN - .35 && P.pos
 function go(d) {
   if (turn.on) return; if (!EX[turn.i + d]) { Snd.clink(0); toast(d < 0 ? 'Rocket is the first. There is nothing before her' : 'Big Boy is the last. After her came the diesels'); return; }
   if (onDisc()) { toast('Please step back into the auction room first'); return; }
-  Object.assign(turn, { to: turn.i + d, dir: d, t: 0, on: true, was: 0 }); for (const e of EX) e.s.notch = 0; Snd.clink(2); Snd.bell(); Snd.hiss({ f: 130, q: .8, vol: .5, a: 1.2, hold: turn.SECS - 3, r: 1.6 }); Snd.hiss({ f: 420, q: 3, vol: .06, a: 1, hold: turn.SECS - 3, r: 1.4 }); board('', 'PLEASE STAND CLEAR', -1);
+  Object.assign(turn, { to: turn.i + d, dir: d, t: 0, on: true, was: 0 }); for (const e of EX) e.s.notch = 0; Snd.clink(2); standClear(); Snd.hiss({ f: 130, q: .8, vol: .5, a: 1.2, hold: turn.SECS - 3, r: 1.6 }); Snd.hiss({ f: 420, q: 3, vol: .06, a: 1, hold: turn.SECS - 3, r: 1.4 }); board('', 'PLEASE STAND CLEAR', -1);
 }
-function show(i) { turn.i = turn.to = i; for (const e of EX) { e.g.visible = e.i === i; e.pivot.rotation.y = 0; } watchShadows(lamp, EX[i].table); lamp.userData.cache.group = EX[i].table.group; key.shadow.needsUpdate = lamp.shadow.needsUpdate = true; }
-// The auctioneer uses a voice already on the computer, never one fetched from the internet. Silent if there is none.
-const AUCTIONEER = true;
-function announce(x) {
-  for (const d of [.1, .36]) { Snd.tone(210, { type: 'triangle', vol: .3, r: .1, delay: d }); Snd.hiss({ f: 900, vol: .3, r: .05, delay: d }); }
-  const S = window.speechSynthesis; if (!AUCTIONEER || !S) return; const v = S.getVoices().filter(q => q.localService && /^en/i.test(q.lang)); if (!v.length) return;
-  const u = new SpeechSynthesisUtterance(`Lot ${x.i + 1}. ${x.year}. ${x.name.toLowerCase()}.`); u.voice = v.find(q => /en-GB/i.test(q.lang)) || v[0]; u.rate = .92; u.pitch = .85; u.volume = .7; S.cancel(); setTimeout(() => S.speak(u), 700);
+function show(i) { turn.i = turn.to = i; const [tx, tz, tr] = EX[i].seat; tableSolid.x0 = tr === -PI / 2 ? -1.3 : 999; tableSolid.x1 = tr === -PI / 2 ? 2.9 : 999; lamp.position.set(tx - 1.3, 5.6, tz); lamp.target.position.set(tx, .9, tz); for (const e of EX) { e.g.visible = e.i === i; e.pivot.rotation.y = 0; } watchShadows(lamp, EX[i].table); lamp.userData.cache.group = EX[i].table.group; key.shadow.needsUpdate = lamp.shadow.needsUpdate = true; }
+// One deep bell when the floor stops.
+const dong = () => { for (const [k, v, r] of [[1, .3, 3.2], [2.01, .13, 2.2], [2.4, .09, 1.6], [3.02, .05, 1.1], [4.2, .03, .6]]) Snd.tone(174 * k, { vol: v, a: .004, r }); Snd.hiss({ f: 260, vol: .12, r: .12 }); };
+// The station announcer: a two-note chime, then the recorded voice through an old loudspeaker.
+let voiceBuf = null;
+function standClear() {
+  const c = Snd.ctx; if (!c) return; if (!voiceBuf) { const raw = atob(STAND_CLEAR), n = raw.length >> 1; voiceBuf = c.createBuffer(1, n, 16000); const d = voiceBuf.getChannelData(0); for (let i = 0; i < n; i++) { const v = raw.charCodeAt(i * 2) | raw.charCodeAt(i * 2 + 1) << 8; d[i] = (v > 32767 ? v - 65536 : v) / 32768; } }
+  Snd.tone(659, { vol: .1, r: .7 }); Snd.tone(523, { vol: .1, r: .9, delay: .35 }); const src = c.createBufferSource(), hp = c.createBiquadFilter(), lp = c.createBiquadFilter(), g = c.createGain(); src.buffer = voiceBuf; hp.type = 'highpass'; hp.frequency.value = 320; lp.type = 'lowpass'; lp.frequency.value = 3600; g.gain.value = 1.1; src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(Snd.out); src.start(c.currentTime + .85);
 }
 function updateTurn(dt) {
   turn.cue = Math.max(0, turn.cue - dt / 3);
   if (!turn.on) return; turn.t = Math.min(1, turn.t + dt / turn.SECS); const t = turn.t, e = t * t * t * (t * (t * 6 - 15) + 10), a = EX[turn.i], n = EX[turn.to];
   a.pivot.rotation.y = turn.dir * STEP * e; n.pivot.rotation.y = -turn.dir * STEP * (1 - e); for (const q of [a, n]) q.g.visible = Math.abs(q.pivot.rotation.y) < HIDE; ringMove(turn.dir * STEP * (e - turn.was)); turn.was = e;
   if (turn.n++ % 2 === 0) key.shadow.needsUpdate = lamp.shadow.needsUpdate = true;
-  if (t === 1) { turn.on = false; show(turn.to); const x = EX[turn.i]; board(x.year, x.name, turn.i); Snd.clink(1); Snd.hiss({ f: 1500, vol: .12, r: .9 }); turn.cue = 1; announce(x); }
+  if (t === 1) { turn.on = false; show(turn.to); const x = EX[turn.i]; board(x.year, x.name, turn.i); dong(); turn.cue = 1; }
 }
+blockers.push((x, z) => { const [tx, tz, tr] = EX[turn.i].seat; if (tr === -PI / 2) return false; const a = x - tx, c = z - tz; return Math.abs(Math.cos(tr) * a - Math.sin(tr) * c) < 3.95 && Math.abs(Math.sin(tr) * a + Math.cos(tr) * c) < 2.35; });
 blockers.push((x, z) => { const dx = x - ST.CX, r = Math.hypot(dx, z); if (x < ST.ROOM + .6 || dx < 0 && Math.abs(z) < ST.DOOR || r < ST.IN - .45) return false; return turn.on || Math.abs(Math.atan2(z, dx)) > ST.OPEN - .4 / r || r > ST.OUT - .9; });
 
 // ---------- opening view, and the loop ----------
@@ -111,7 +115,7 @@ function update(dt) {
   T += dt; if (state.on) { movePlayer(dt); placeCamera(); pickTarget(); if (cardPos && cardPos.distanceTo(P.pos) > 2.2) { $('card').classList.remove('show'); cardPos = null; } } else if (!state.t0 && TOUR.update()) begin();
   tickClocks(); if (state.on) ambience(dt); updateTurn(dt); updateExhibit(dt); updateParticles(dt); for (const g of glow) g.mat.emissiveIntensity = lerp(g.mat.emissiveIntensity, !turn.on && EX[turn.i + g.s] ? 1.6 + .5 * Math.sin(T * 3) : 0, Math.min(1, dt * 6));
   // warm and bright in the depot, hushed in the showroom; the stage lamps sink while the floor turns
-  mood = lerp(mood, smooth(-28, -22, P.pos.x), 1 - Math.exp(-dt * 4)); scene.environmentIntensity = lerp(.6, .5, mood); hemi.intensity = lerp(.65, .5, mood); const e2 = turn.on ? smooth(.3, .7, turn.t) : 0, nx = EX[turn.to], dim = turn.on ? 1 - .25 * Math.sin(PI * turn.t) : 1 + .45 * Math.sin(PI * turn.cue), x = EX[turn.i]; const f = q => q.key * (q.i > 2 ? .8 : .33); key.intensity = lerp(x.key, nx.key, e2) * dim; lamp.intensity = lerp(x.lamp, nx.lamp, e2) * dim; fill.intensity = lerp(f(x), f(nx), e2) * dim;
+  mood = lerp(mood, smooth(-28, -22, P.pos.x), 1 - Math.exp(-dt * 4)); scene.environmentIntensity = lerp(.6, .5, mood); hemi.intensity = lerp(.65, .5, mood); const e2 = turn.on ? smooth(.3, .7, turn.t) : 0, nx = EX[turn.to], dim = turn.on ? 1 - .25 * Math.sin(PI * turn.t) : 1 + .45 * Math.sin(PI * turn.cue), x = EX[turn.i], s0 = x.seat, s1 = nx.seat, lx = lerp(s0[0], s1[0], e2), lz = lerp(s0[1], s1[1], e2); const f = q => q.key * (q.i > 2 ? .8 : .33); key.intensity = lerp(x.key, nx.key, e2) * dim; lamp.intensity = lerp(x.lamp, nx.lamp, e2) * dim; lamp.position.set(lx - 1.3, 5.6, lz); lamp.target.position.set(lx, .9, lz); fill.intensity = lerp(f(x), f(nx), e2) * dim;
   const look = -Math.sin(P.yaw) * Math.cos(P.pitch); depot.visible = !(P.pos.x > -21.5 && look > .85); stage.visible = showroom.visible = P.pos.x > ST.X1 || P.pos.z < 15; // draw only the rooms that can be seen
 }
 function loop(now) {
