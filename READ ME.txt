@@ -1,8 +1,9 @@
-THE STEAM HALL
+THE GRAND TURNTABLE
 
 1. Unzip this whole folder first (on Windows: right-click the zip, Extract All).
 2. Double-click index.html. It opens in your web browser. Chrome, Edge or Firefox on a computer works best.
-3. Give it a few seconds to light the lamps, then press Enter the hall.
+3. Give it a few seconds to light the lamps, then press Enter the depot.
+4. Walk to the far end of the depot and turn right.
 
 Walk with W A S D, look with the mouse, press E to use things, Shift to run, Space to hop.
 Press Esc to get your mouse back. If it runs slowly, press G to turn the fancy graphics off.
