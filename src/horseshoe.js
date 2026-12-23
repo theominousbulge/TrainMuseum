@@ -87,7 +87,7 @@ const horseshoe = (() => {
   ], cars = [], stacks = [];
   for (const T of consist) { let d = 0; for (const k of T.cars) { const K = kinds[k], n = K.count = (K.count || 0) + 1; cars.push({ T, K, i: n - 1, off: (d + K.len / 2) * S, loco: k === 'loco' }); d += K.len; } }
   for (const K of Object.values(kinds)) K.meshes = K.o.children.map(m => inst(m.geometry, m.material, K.count));
-  const LAP = LEN + .9, A = V3(), B = V3(), scl = V3(), st = { t: 0, on: false, life: 0, joy: 0, clock: 0, moving: false, alive: false, group: g, stacks, onDone: null, TIME: 34, movers: [...Object.values(kinds).flatMap(K => K.meshes), ...crowd.meshes, boat] };
+  const LAP = LEN + .9, A = V3(), B = V3(), scl = V3(), st = { t: 0, on: false, life: 0, joy: 0, clock: 0, moving: false, alive: false, group: g, stacks, onDone: null, TIME: 10, movers: [...Object.values(kinds).flatMap(K => K.meshes), ...crowd.meshes, boat] };
   const place = d => {
     stacks.length = 0;
     for (const q of cars) {

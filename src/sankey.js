@@ -147,7 +147,7 @@ const sankey = (() => {
   b.box(M.walnut, .34, .1, .2, 1.5, TY + .03, 2.08, .35); b.cyl(M.brightwork, .045, .055, .03, 1.5, TY + .095, 2.1, 'y', 20); b.cyl(M.red, .032, .032, .03, 1.5, TY + .115, 2.105, 'y', 20);
   const furniture = b.build(), scenery = v.build(); g.add(furniture, scenery); g.traverse(o => o.layers.set(1)); furniture.traverse(o => o.layers.set(0)); // the floor reflects only the table itself
 
-  const st = { pos: 0, goal: 0, t: 0, from: 0, life: 0, joy: 0, clock: 0, moving: false, alive: false, group: g, grass, stacks: [V3(), V3()], onDone: null, TIME: 24, movers: [A.t, B.t, flat, ...sets.flatMap(q => q.meshes), ...arms] }; let lastX = null;
+  const st = { pos: 0, goal: 0, t: 0, from: 0, life: 0, joy: 0, clock: 0, moving: false, alive: false, group: g, grass, stacks: [V3(), V3()], onDone: null, TIME: 10, movers: [A.t, B.t, flat, ...sets.flatMap(q => q.meshes), ...arms] }; let lastX = null;
   const place = q => { const xa = lerp(-1.3, 3.25, q), xb = lerp(1.45, -3.25, q), y = RT - RAIL * S; A.t.position.set(xa, y, Z0 + OFF); B.t.position.set(xb, y, Z0 - OFF); if (lastX !== null) { A.e.spin((xa - lastX) / S / A.e.DR); B.e.spin((xa - lastX) * 1.033 / S / B.e.DR); } lastX = xa; lookX.v = clamp(xa, -1.6, 1.6);
     const z = lerp(-1.45, 1.35, q); flat.position.set(canal(z), WL - .001, z); flat.rotation.y = Math.atan(.186 * Math.cos((z - Z0) * .62)); g.updateMatrixWorld(true); st.stacks[0].set(xa + 1.27 * S, y + 4.8 * S, Z0 + OFF); st.stacks[1].set(xb - 1.27 * S, y + 4.8 * S, Z0 - OFF); st.stacks.forEach(k => g.localToWorld(k)); };
   place(0); pose(0, 0, 0);

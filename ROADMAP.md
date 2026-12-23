@@ -30,6 +30,7 @@ Updated 22 December 2026. Rough versions of everything planned so far are in. Fr
 - Berkshire and Big Boy without tenders, with running gear, lamps, whistles and plaques.
 - Both newer miniatures, low at the front, set to the left and turned toward the buttons.
 - Tables lowered by 38 cm, and you can hop onto them. Tunnels run into rounded hills.
+- Every miniature show lasts 10 seconds or less. Service dates are on the hanging board, the departures board and the plaques.
 - Depot travellers who talk, posters, sunbeams, quiet station sounds.
 - A lamp swell at each reveal.
 - Picture quality can now climb back up once after dropping.

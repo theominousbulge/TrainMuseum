@@ -55,7 +55,7 @@ const lite = (build, len, mid, a, stack) => { const e = build({ lite: true }); s
 // ===== The Berkshires, western Massachusetts, early 1925: a trial run of the new engine in the snow. =====
 const berkshires = (() => {
   const river = z => .12 + .26 * Math.sin(z * 1.35), snow = std(0xa9b4c4, .9, 0), clap = std(0xd9d2c0, .85, 0), barn = std(0x7a231c, .85, 0);
-  return makeHills({ title: 'THE BERKSHIRES, WINTER 1925', deck: .44, climb: 0, earth: 0x4a3a2c, ballast: 0x6a6560, stone: M.stone, look: [0, .1], TIME: 30,
+  return makeHills({ title: 'THE BERKSHIRES, WINTER 1925', deck: .44, climb: 0, earth: 0x4a3a2c, ballast: 0x6a6560, stone: M.stone, look: [0, .1], TIME: 10,
     plan: [[3.6, .16], [3, .14], [2.4, .06], [1.75, -.06], [1.3, -.1], [.8, -.1], [.1, -.1], [-.6, -.1], [-1.1, -.1], [-1.7, -.06], [-2.4, .06], [-3, .14], [-3.6, .16]],
     shape(x, z, d, ty, bumps, TY) { const back = smooth(1.4, -1.6, z), land = ty - .012 + smooth(.15, .34, d) * .04 + smooth(.24, 1.1, d) * (.05 + .36 * back + .12 * Math.sin(x * 2.3 + 1) * (.4 + back) + .08 * Math.sin(x * 4.1 - z * 3)) + smooth(.15, .5, d) * bumps * 1.6, r = Math.abs(x - river(z)); return lerp(TY + .03 + smooth(.16, .5, r) * .05, land, smooth(.38, 1.12, r)); },
     paint(c, x, z, d, slope, y) { c.set(0x8593a8); c.lerp(new THREE.Color(0x74706c), smooth(.18, .4, slope)); if (Math.abs(x - river(z)) < .2) c.set(0x8fa3b0); if (d < .15 && y > .38) c.set(0x8b8782); },
@@ -74,7 +74,7 @@ const berkshires = (() => {
 })();
 
 // ===== Sherman Hill, Wyoming, in the 1940s: the climb Big Boy was built for. =====
-const sherman = makeHills({ title: 'SHERMAN HILL, WYOMING', deck: .2, climb: .16, earth: 0x6a4030, ballast: 0x9a6250, stone: std(0x9a7f70, .9, 0), look: [0, 0], TIME: 34,
+const sherman = makeHills({ title: 'SHERMAN HILL, WYOMING', deck: .2, climb: .16, earth: 0x6a4030, ballast: 0x9a6250, stone: std(0x9a7f70, .9, 0), look: [0, 0], TIME: 10,
   plan: [[3.6, .6], [3, .58], [2.4, .5], [1.6, .3], [.8, .08], [0, -.06], [-.8, -.1], [-1.6, -.04], [-2.4, .08], [-3, .14], [-3.6, .14]],
   shape(x, z, d, ty, bumps) { const back = smooth(1, -1.7, z); return ty - .012 + smooth(.16, .5, d) * bumps * 1.5 + smooth(.2, 1.2, d) * (-.05 * (1 - back) + .24 * back + .1 * Math.sin(x * 1.7 + .6) * back + .05 * Math.sin(x * 3.3 + z * 2)); },
   paint(c, x, z, d, slope) { const n = .5 + .5 * Math.sin(x * 5 + z * 3) * Math.cos(z * 6 - x * 2); c.set(0xa08a58).lerp(new THREE.Color(0x7d6b45), n * .8).lerp(new THREE.Color(0x94705a), smooth(.08, .42, slope)); if (d < .24) c.lerp(new THREE.Color(0x9a6250), 1 - smooth(.15, .24, d)); },
