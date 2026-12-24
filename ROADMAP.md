@@ -19,7 +19,10 @@ Updated 24 December 2026. The engines and miniatures are finished. What is left 
 | `src/station-app.js` | Turntable, buttons, lamps, announcements. Each engine is one `exhibit({...})` entry |
 | `src/travellers.js` | People, posters, sunbeams and station sounds |
 | `src/jupiter.js` | The full-size Jupiter, modelled from photographs of the working replica. `src/american.js` still makes the tabletop ones |
-| `src/superpower.js` | Berkshire and Big Boy, built from one pattern |
+| `src/workshop.js` | Tools shared by the full-size engines: paint, metal, bevelled parts, cast wheels, painted lettering |
+| `src/rainhill.js`, `src/altoona.js` | The full-size Rocket and Pennsylvania 1187. `src/rocket.js` and `src/consolidation.js` still make the tabletop ones |
+| `src/superpower.js`, `src/giants.js` | Berkshire (Pere Marquette 1225) and Big Boy (Union Pacific 4014), built from one pattern. `giants.js` holds what only the full-size ones have |
+| `src/track.js` | The track under the engines: rail, sleepers, spikes and loose stone |
 | `src/hills.js` | The Berkshires and Sherman Hill miniatures, built from one pattern |
 | `src/scenery.js` | The shared scenery kit: trees, rocks, grass, houses, animals |
 | `src/tunnels.js` | Tunnel hills and stone arches for the miniatures |
@@ -29,6 +32,10 @@ Updated 24 December 2026. The engines and miniatures are finished. What is left 
 
 ## Done
 
+- Larger engine plaques with a gold line saying where the real engine (or, for Jupiter, the working replica) is kept.
+- The curved back curtain moved out 0.8 m (`ST.OUT` in `src/station.js`), so the flat gear frame hangs clear of it.
+- Every full-size engine modelled on a famous one from photographs: Stephenson's Rocket, Jupiter, Pennsylvania 1187, Pere Marquette 1225 and Union Pacific 4014.
+- Real track under them: flat-bottomed rail with joints, tie plates and spikes, weathered sleepers, and about ten thousand loose stones.
 - Jupiter rebuilt from photographs of the working replica: cab over the rear drivers, painted and gilded panels, polished brass, working rods and pumps.
 - The auction room stands still while exhibits sweep round it on a make-believe ring, leaving and arriving through side curtains. Big Boy (about 26 m without her tender) fits.
 - "Please stand clear" (recorded in `src/voice.js`) when the ring starts, one deep bell when it stops, and one crowd cheer for every miniature.

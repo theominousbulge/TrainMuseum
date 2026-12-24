@@ -1,6 +1,6 @@
 // The station, first rough version: a small beaux-arts depot of the 1920s, a passage, and the turntable showroom.
 // Visitors look along +x. The round auction room stands still, centred on (CX, 0, 0) with radius IN; the ring of exhibits sweeps round it, out to OUT.
-const ST = { X0: -48, X1: -30, Z0: -4, Z1: 28, XC: -39, H: 8, RISE: 4.6, DOOR: 2.2, SPRING: 3.6, ROOM: -23, HALF: 16.2, CEIL: 10.5, CX: -13.2, IN: 9.8, OUT: 27.5, OPEN: PI * 66 / 180, DAIS: .72 };
+const ST = { X0: -48, X1: -30, Z0: -4, Z1: 28, XC: -39, H: 8, RISE: 4.6, DOOR: 2.2, SPRING: 3.6, ROOM: -23, HALF: 16.2, CEIL: 10.5, CX: -13.2, IN: 9.8, OUT: 28.3, OPEN: PI * 66 / 180, DAIS: .72 }; // OUT: wide enough for the flat gear frame (clockwork.js) to hang clear of the curved curtain, but inside the outer walls at 28.7
 const depot = new THREE.Group(), showroom = new THREE.Group(); scene.add(depot, showroom); const clocks = [];
 
 // ---------- materials ----------

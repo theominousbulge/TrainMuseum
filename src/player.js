@@ -28,7 +28,7 @@ function updateParticles(dt) {
 
 // ---------- HUD ----------
 let toastT; function toast(s) { $('toast').textContent = s; $('toast').classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('show'), 4200); }
-let cardPos = null; function showCard(t, sub, text) { $('card').innerHTML = `<h2>${t}</h2><em>${sub}</em><p>${text}</p>`; $('card').classList.add('show'); cardPos = P.pos.clone(); }
+let cardPos = null; function showCard(t, sub, text, extra = '') { $('card').innerHTML = `<h2>${t}</h2><em>${sub}</em><p>${text}</p>${extra && `<p class="home">${extra}</p>`}`; $('card').classList.add('show'); cardPos = P.pos.clone(); }
 
 // ---------- player (same feel as the first museum) ----------
 const P = { pos: V3(-1.5, 0, 36), vel: V3(), yaw: .38, pitch: .02, ground: true, bob: 0, eye: 1.65, stepAcc: 0, eyeLag: 0, shake: 0 };

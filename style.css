@@ -20,5 +20,6 @@ kbd { font: bold 1em inherit; font-family: inherit; background: var(--cream); co
 #toast { left: 50%; bottom: 9%; transform: translateX(-50%); max-width: 80vw; text-align: center; background: var(--cream); color: var(--ink); font-size: 1.15rem; font-weight: bold; padding: .65em 1.2em; border-radius: 4px; }
 #card { right: 24px; top: 50%; transform: translateY(-50%); width: 21rem; max-width: 42vw; background: radial-gradient(circle at 50% 0, #1d5a43, #0c2b20); color: var(--cream); padding: 1.7em 1.8em; border-radius: 4px; border: 3px solid var(--brass); outline: 1px solid var(--brass); outline-offset: -11px; text-align: center; font-family: Georgia, "Times New Roman", serif; }
 #card h2 { color: #f0c969; } #card h2::after { content: "◆"; display: block; font-size: .7rem; margin: .5em 0; }
+#card .home { color: #f0c969; font-style: italic; font-weight: bold; border-top: 1px solid var(--brass); padding-top: .7em; }
 #card h2, #done h2 { margin: 0; font-size: 1.6rem; } #card p { line-height: 1.5; margin: .7em 0 0; }
 #done { left: 50%; top: 14%; transform: translateX(-50%); text-align: center; background: var(--green); border: 3px solid var(--brass); border-radius: 6px; padding: 1.1em 2em; } #done h2 { font-size: 2.2rem; } #done p { margin: .4em 0 0; }
