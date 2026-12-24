@@ -9,6 +9,7 @@ Updated 24 December 2026. The engines and miniatures are finished. What is left 
 - One engine drawn at a time, two only while the ring is moving. Engines are seen strictly in order, and the ends do not join up.
 - At most 90 frames a second (`FRAME` in `src/player.js`). A screen that refreshes more slowly sets its own limit.
 - At most 11 shadow lamps ([12 makes surfaces vanish](roadmap/12-lamps-breaks.jpg)). There are 3 now, however many engines are added.
+- **Before putting an update online, raise the number in every `?v=2` in `index.html`.** Browsers keep files for ten minutes, and a mix of old and new files breaks the engines.
 - `rnd()` is one shared random sequence, so adding or removing a call reshuffles what is built after it.
 - Engines and tables are built after the doors open, a little at a time, so their builders are generators (`function*`) with a `yield` between small pieces of work. Call one with `yield*`. Forgetting that gives a broken model, not an error. Each has a fixed starting point in the random numbers (`dice` in its `exhibit` entry).
 - `o.eng` and `o.table` of an exhibit exist only while `o.ready` is true.
