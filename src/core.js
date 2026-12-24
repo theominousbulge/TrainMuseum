@@ -156,8 +156,10 @@ rtMirror.texture.generateMipmaps = true; rtMirror.texture.minFilter = THREE.Line
 // Cap runaway highlights before edges are smoothed, otherwise thin brass sparkles as you move.
 THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace(/RE_Direct\(/g, 'if (directLight.visible) RE_Direct('); // skip lamps that do not reach the spot being drawn
 THREE.ShaderChunk.opaque_fragment = 'outgoingLight = min(outgoingLight, vec3(7.));\n' + THREE.ShaderChunk.opaque_fragment;
+let turned = false; // an upright phone that cannot turn the page itself: the page is drawn on its side instead (touch.js)
+const viewW = () => turned ? innerHeight : innerWidth, viewH = () => turned ? innerWidth : innerHeight;
 function resize() {
-  const w = Math.max(2, innerWidth), h = Math.max(2, innerHeight);
+  const w = Math.max(2, viewW()), h = Math.max(2, viewH());
   renderer.setPixelRatio(Math.min(devicePixelRatio, LITE ? LITE.px : 1.75) * GFX.scale); renderer.setSize(w, h);
   camera.aspect = w / h; camera.updateProjectionMatrix();
   const s = renderer.getDrawingBufferSize(new THREE.Vector2());

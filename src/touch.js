@@ -7,31 +7,32 @@ if (PHONE) (() => {
   // ---------- thumbs ----------
   const REACH = 52, walk = { id: null, x: 0, y: 0 }, look = { id: null, x: 0, y: 0, far: 0, t: 0 };
   const standStill = () => { walk.id = null; stick.x = stick.y = 0; stick.run = false; ring.className = ''; ring.style.left = ring.style.top = knob.style.transform = ''; }, letGo = () => { standStill(); look.id = null; };
+  const spot = e => turned ? { x: e.clientY, y: innerWidth - e.clientX } : { x: e.clientX, y: e.clientY }; // where a finger is on the picture
   pad.addEventListener('pointerdown', e => {
-    e.preventDefault(); if (!state.on) return; try { pad.setPointerCapture(e.pointerId); } catch (x) { /* the finger has already left */ }
-    if (walk.id === null && e.clientX < innerWidth / 3 && e.clientY > innerHeight / 2) { Object.assign(walk, { id: e.pointerId, x: e.clientX, y: e.clientY }); ring.className = 'held'; ring.style.left = e.clientX + 'px'; ring.style.top = e.clientY + 'px'; }
-    else if (look.id === null) Object.assign(look, { id: e.pointerId, x: e.clientX, y: e.clientY, far: 0, t: performance.now() });
+    e.preventDefault(); if (!state.on) return; try { pad.setPointerCapture(e.pointerId); } catch (x) { /* the finger has already left */ } const { x, y } = spot(e);
+    if (walk.id === null && x < viewW() / 3 && y > viewH() / 2) { Object.assign(walk, { id: e.pointerId, x, y }); ring.className = 'held'; ring.style.left = x + 'px'; ring.style.top = y + 'px'; }
+    else if (look.id === null) Object.assign(look, { id: e.pointerId, x, y, far: 0, t: performance.now() });
   });
   pad.addEventListener('pointermove', e => {
-    if (!state.on) return;
+    if (!state.on) return; const { x, y } = spot(e);
     if (e.pointerId === walk.id) {
-      const dx = e.clientX - walk.x, dy = e.clientY - walk.y, d = Math.hypot(dx, dy), k = d < 7 ? 0 : Math.min(1, d / REACH) / d; stick.x = dx * k; stick.y = -dy * k; stick.run = d > REACH * 1.35; ring.classList.toggle('run', stick.run);
+      const dx = x - walk.x, dy = y - walk.y, d = Math.hypot(dx, dy), k = d < 7 ? 0 : Math.min(1, d / REACH) / d; stick.x = dx * k; stick.y = -dy * k; stick.run = d > REACH * 1.35; ring.classList.toggle('run', stick.run);
       const m = Math.min(1, REACH / (d || 1)); knob.style.transform = `translate(${dx * m}px, ${dy * m}px)`;
     } else if (e.pointerId === look.id) {
-      const dx = e.clientX - look.x, dy = e.clientY - look.y; look.x = e.clientX; look.y = e.clientY; look.far += Math.hypot(dx, dy);
+      const dx = x - look.x, dy = y - look.y; look.x = x; look.y = y; look.far += Math.hypot(dx, dy);
       P.yaw -= dx * .0048 * SET.look; P.pitch = clamp(P.pitch - dy * .0042 * SET.look, -1.5, 1.5);
     }
   });
   const up = e => {
     if (e.pointerId === walk.id) standStill();
-    else if (e.pointerId === look.id) { look.id = null; if (e.type === 'pointerup' && state.on && look.far < 12 && performance.now() - look.t < 350) tap(e.clientX, e.clientY); }
+    else if (e.pointerId === look.id) { look.id = null; if (e.type === 'pointerup' && state.on && look.far < 12 && performance.now() - look.t < 350) { const { x, y } = spot(e); tap(x, y); } }
   };
   pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
   const closeCard = () => { $('card').classList.remove('show'); cardPos = null; };
   // A quick tap closes the open sign, or uses the thing under the finger if it is within reach.
   function tap(x, y) {
     if (cardPos) return closeCard(); const v = V3(); let best = null, near = 64;
-    for (const o of interact) { if (o.when && !o.when() || camera.position.distanceTo(o.pos) > o.r) continue; v.copy(o.pos).project(camera); if (v.z > 1) continue; const d = Math.hypot((v.x + 1) / 2 * innerWidth - x, (1 - v.y) / 2 * innerHeight - y); if (d < near) { near = d; best = o; } }
+    for (const o of interact) { if (o.when && !o.when() || camera.position.distanceTo(o.pos) > o.r) continue; v.copy(o.pos).project(camera); if (v.z > 1) continue; const d = Math.hypot((v.x + 1) / 2 * viewW() - x, (1 - v.y) / 2 * viewH() - y); if (d < near) { near = d; best = o; } }
     if (best) best.act();
   }
   $('prompt').addEventListener('pointerdown', e => { e.preventDefault(); if (state.on && target) target.act(); });
@@ -41,7 +42,10 @@ if (PHONE) (() => {
   const stop = () => { letGo(); if (state.on) pause(); };
   menu.addEventListener('click', stop);
   const landscape = () => { const d = document.documentElement, turnIt = () => screen.orientation.lock('landscape'), no = () => { /* iPhones allow neither; turning the phone still works */ }; try { if (document.fullscreenElement) turnIt().catch(no); else d.requestFullscreen({ navigationUI: 'hide' }).then(turnIt).catch(no); } catch (e) { no(); } };
-  $('go').addEventListener('click', landscape); sideways.addEventListener('click', landscape);
+  $('go').addEventListener('click', landscape);
+  // iPhones, and browsers inside other apps, cannot turn the page. If it is still upright a moment after the tap, turn the picture ourselves.
+  let asked = false; const lay = () => { const side = asked && innerHeight > innerWidth, d = document.body.style; if (side !== turned) letGo(); turned = side; document.documentElement.classList.toggle('turned', side); d.width = side ? innerHeight + 'px' : ''; d.height = side ? innerWidth + 'px' : ''; resize(); };
+  addEventListener('resize', lay); sideways.addEventListener('click', () => { landscape(); setTimeout(() => { asked = true; lay(); }, document.documentElement.requestFullscreen ? 700 : 0); });
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) stop(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { stop(); if (Snd.ctx) Snd.ctx.suspend(); } });
   document.addEventListener('contextmenu', e => e.preventDefault());
