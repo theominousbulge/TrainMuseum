@@ -181,10 +181,9 @@ function loop(now) {
   requestAnimationFrame(loop); if (!frameDue(now)) return; const real = (now - last) / 1000; last = now; update(clamp(real, 0, .05)); pMat.uniforms.h.value = renderer.domElement.height / (2 * Math.tan(camera.fov * PI / 360)); renderFrame(); const busy = backstage.tick();
   if (busy) frames = acc = 0; else if (GFX.auto && state.on && real < .25 && document.hasFocus()) { acc += real; if (++frames === 90) { const ms = acc / 90 * 1000; frames = acc = 0; calm = ms < (LITE ? FRAME * 1.08 : 18) ? calm + 1 : 0; if (calm > 20 && retry && (GFX.scale < 1 || !GFX.reflect && !LITE)) { calm = 0; retry = false; if (!GFX.reflect && !LITE) GFX.reflect = true; else { GFX.scale = Math.min(1, GFX.scale + .17); resize(); } } if (ms > (LITE ? FRAME * 1.35 : 24) && ++slow > 1) { slow = 0; if (GFX.scale > .65) { GFX.scale -= .17; resize(); } else GFX.reflect = false; } } }
 }
-{ // photograph the depot for reflections, then draw everything once so that nothing stutters later
-  scene.traverse(varnish); slimShapes(scene);
-  resize(); renderer.shadowMap.autoUpdate = true; const pm = new THREE.PMREMGenerator(renderer); floorMesh.visible = pMesh.visible = stage.visible = false; scene.environment = pm.fromScene(scene, 0, .1, 300, { position: V3(ST.XC, 3, 10) }).texture; floorMesh.visible = pMesh.visible = stage.visible = true;
-  scene.traverse(o => { if (o.isLight && o.castShadow) o.shadow.needsUpdate = true; }); const culled = []; scene.traverse(o => { if (o.frustumCulled && (o.isMesh || o.isPoints)) { culled.push(o); o.frustumCulled = false; } }); placeCamera(); renderFrame(); backstage.open(); for (const o of culled) o.frustumCulled = true;
-  painted = slimPictures(scene, painted); show(0); board(EX[0].year, EX[0].name, 0);
-  backstage.prepare(() => { if (PHONE) loadingMark(false); show(0); $('go').disabled = false; $('go').textContent = 'Enter the depot'; last = performance.now(); requestAnimationFrame(loop); });
+{ // photograph the depot for reflections, and draw everything once so that nothing stutters later
+  scene.traverse(varnish); slimShapes(scene); resize(); renderer.shadowMap.autoUpdate = true; placeCamera();
+  const pm = new THREE.PMREMGenerator(renderer), blank = pm.fromScene(new THREE.Scene()); scene.environment = blank.texture; // a black picture until the real one is taken, so that the paintwork is only prepared once
+  const photograph = () => { floorMesh.visible = pMesh.visible = stage.visible = false; scene.environment = pm.fromScene(scene, 0, .1, 300, { position: V3(ST.XC, 3, 10) }).texture; floorMesh.visible = pMesh.visible = stage.visible = true; blank.dispose(); scene.traverse(o => { if (o.isLight && o.castShadow) o.shadow.needsUpdate = true; }); };
+  backstage.prepare(photograph, () => { show(0); board(EX[0].year, EX[0].name, 0); }, () => { if (PHONE) loadingMark(false); show(0); $('go').disabled = false; $('go').textContent = 'Enter the depot'; last = performance.now(); requestAnimationFrame(loop); });
 }

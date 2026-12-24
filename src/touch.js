@@ -50,7 +50,7 @@ if (PHONE) (() => {
   document.addEventListener('visibilitychange', () => { if (document.hidden) { stop(); if (Snd.ctx) Snd.ctx.suspend(); } });
   document.addEventListener('contextmenu', e => e.preventDefault());
   canvas.addEventListener('webglcontextlost', e => {
-    e.preventDefault(); stop(); const low = SET.picture === 'low'; SET.picture = 'low'; saveSettings(); $('go').onclick = () => location.reload(); $('go').textContent = 'Start again';
+    e.preventDefault(); stop(); const low = SET.picture === 'low'; SET.picture = 'low'; saveSettings(); $('go').onclick = () => location.reload(); $('go').disabled = false; $('go').textContent = 'Start again';
     document.querySelector('#title p').textContent = 'The phone ran out of graphics memory. ' + (low ? 'Closing other apps may help.' : 'The picture is now set to Low.');
   });
 
