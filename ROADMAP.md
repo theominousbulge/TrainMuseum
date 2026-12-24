@@ -23,6 +23,7 @@ Updated 24 December 2026. The engines and miniatures are finished. What is left 
 | `src/scenery.js` | The shared scenery kit: trees, rocks, grass, houses, animals |
 | `src/tunnels.js` | Tunnel hills and stone arches for the miniatures |
 | `src/clockwork.js` | The gears, warning lamps and steam cylinders on the rear wall |
+| `src/gallery.js` | Paintings, mirrors, panelling and clock in the auction room |
 | `src/plaque.js`, `src/player.js`, `src/shadows.js` | Plaques; walking and the frame cap; shadows on the miniatures |
 
 ## Done
@@ -38,6 +39,7 @@ Updated 24 December 2026. The engines and miniatures are finished. What is left 
 - A lamp swell at each reveal.
 - Picture quality can now climb back up once after dropping.
 - Working gears above the engines on the rear wall. They turn hard with the floor and gently while a miniature runs, with warning lamps, puffing cylinders, mist along the floor's edge and a slight tremor.
+- The auction room walls: eight oil paintings and six portraits, all painted by the code, with mirrors, panelling, picture lamps and a ticking clock over the door.
 - Footsteps that suit stone, carpet and boards. The depot echoes, the auction room is hushed, and station sounds reach it muffled.
 - Old hall and unused trains removed. They are still in git under the tag `original-hall`.
 
@@ -45,9 +47,8 @@ Updated 24 December 2026. The engines and miniatures are finished. What is left 
 
 Everything here is about the building, the people and the visit. The engines and miniatures are finished and stay as they are. Sizes: **S** is a quick job, **M** a proper session, **L** more than one. Items marked ★ would change the most for the effort.
 
-### 1. The auction room (the barest room)
+### 1. The auction room
 
-- [ ] ★ **Fill the walls (M).** Tall green wallpaper with nothing on it. Add framed oil paintings, gilt mirrors, wood panelling and picture lights.
 - [ ] **A ceiling worth looking up at (S).** The dome is black glass. Give it stars, a painted ring or a chandelier.
 - [ ] **Richer carpet (S).** One flat red circle. Give it a woven border and a central medallion.
 - [ ] **A timeline round the wall (M).** 1829 to 1959 in brass, with the engine on show lit up.
