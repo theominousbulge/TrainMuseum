@@ -18,6 +18,7 @@ Updated 24 December 2026. The engines and miniatures are finished. What is left 
 | `src/station.js` | Depot, passage and showroom. Sizes are in `ST` at the top |
 | `src/station-app.js` | Turntable, buttons, lamps, announcements. Each engine is one `exhibit({...})` entry |
 | `src/travellers.js` | People, posters, sunbeams and station sounds |
+| `src/jupiter.js` | The full-size Jupiter, modelled from photographs of the working replica. `src/american.js` still makes the tabletop ones |
 | `src/superpower.js` | Berkshire and Big Boy, built from one pattern |
 | `src/hills.js` | The Berkshires and Sherman Hill miniatures, built from one pattern |
 | `src/scenery.js` | The shared scenery kit: trees, rocks, grass, houses, animals |
@@ -28,6 +29,7 @@ Updated 24 December 2026. The engines and miniatures are finished. What is left 
 
 ## Done
 
+- Jupiter rebuilt from photographs of the working replica: cab over the rear drivers, painted and gilded panels, polished brass, working rods and pumps.
 - The auction room stands still while exhibits sweep round it on a make-believe ring, leaving and arriving through side curtains. Big Boy (about 26 m without her tender) fits.
 - "Please stand clear" (recorded in `src/voice.js`) when the ring starts, one deep bell when it stops, and one crowd cheer for every miniature.
 - Berkshire and Big Boy without tenders, rivetted, piped and with working valve gear.
