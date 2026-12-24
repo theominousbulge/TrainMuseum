@@ -23,3 +23,21 @@ kbd { font: bold 1em inherit; font-family: inherit; background: var(--cream); co
 #card .home { color: #f0c969; font-style: italic; font-weight: bold; border-top: 1px solid var(--brass); padding-top: .7em; }
 #card h2, #done h2 { margin: 0; font-size: 1.6rem; } #card p { line-height: 1.5; margin: .7em 0 0; }
 #done { left: 50%; top: 14%; transform: translateX(-50%); text-align: center; background: var(--green); border: 3px solid var(--brass); border-radius: 6px; padding: 1.1em 2em; } #done h2 { font-size: 2.2rem; } #done p { margin: .4em 0 0; }
+
+/* ---------- phones and tablets (src/touch.js) ---------- */
+.thumbs, #touch, #menu, #meter, #sideways, #settings { display: none; }
+.phone, .phone body { height: 100%; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.phone dl:not(.thumbs), .phone kbd { display: none; } .phone .thumbs { display: grid; margin: 0; font-size: .85rem; }
+.phone #title { align-items: center; gap: 28px; overflow-y: auto; padding: 14px max(24px, env(safe-area-inset-right)) 14px max(24px, env(safe-area-inset-left)); background: rgba(8,20,15,.84); }
+.phone #title > div { flex: 1 1 0; max-width: 26rem; margin: auto; } .phone h1 { font-size: 1.9rem; } .phone #title p { font-size: .92rem; line-height: 1.35; margin-bottom: .8em; } .phone #go { margin-bottom: .8em; }
+.phone #settings { display: grid; gap: .25em; font-size: .85rem; } .phone #settings span { font-weight: bold; color: var(--brass); } .phone #settings small { opacity: .8; }
+.phone #settings div { display: flex; gap: 6px; margin-bottom: .35em; } .phone #settings button { flex: 1; min-height: 40px; padding: .3em .5em; font-size: .95rem; background: rgba(243,230,192,.14); color: var(--cream); } .phone #settings button[aria-pressed=true] { background: var(--brass); color: var(--ink); }
+.phone .playing #touch { display: block; position: fixed; inset: 0; touch-action: none; }
+#stick { position: absolute; left: calc(16.6% + env(safe-area-inset-left) / 2); top: 74%; width: 112px; height: 112px; margin: -56px; border-radius: 50%; border: 2px solid rgba(243,230,192,.55); background: rgba(10,20,16,.22); opacity: .5; pointer-events: none; } #stick.held { opacity: 1; } #stick.run { border-color: var(--brass); }
+#knob { position: absolute; left: 50%; top: 50%; width: 48px; height: 48px; margin: -24px; border-radius: 50%; background: rgba(243,230,192,.7); } #stick.run #knob { background: var(--brass); }
+.phone .playing #menu { display: block; position: fixed; right: max(12px, env(safe-area-inset-right)); top: 12px; min-height: 44px; font-size: .95rem; padding: .4em 1em; background: rgba(10,20,16,.6); color: var(--cream); }
+.phone #prompt { top: auto; bottom: 18px; max-width: 34vw; min-height: 52px; display: flex; align-items: center; justify-content: center; text-align: center; white-space: normal; background: var(--brass); color: var(--ink); font-weight: bold; font-size: 1rem; line-height: 1.15; touch-action: none; } .phone .playing #prompt.show { pointer-events: auto; }
+.phone #toast { top: 14px; bottom: auto; max-width: 60vw; font-size: .95rem; }
+.phone #card { right: auto; left: 50%; transform: translate(-50%, -50%); width: 30rem; max-width: 74vw; max-height: 88vh; overflow-y: auto; padding: 1.2em 1.6em; font-size: .95rem; } .phone .playing #card.show { pointer-events: auto; }
+.phone #meter { position: fixed; left: max(12px, env(safe-area-inset-left)); top: 12px; font: bold 13px monospace; background: rgba(0,0,0,.6); color: #fff; padding: .4em .6em; border-radius: 4px; pointer-events: none; }
+@media (orientation: portrait) { .phone #sideways { display: flex; position: fixed; inset: 0; z-index: 5; align-items: center; justify-content: center; text-align: center; padding: 2rem; background: var(--green); font-size: 1.5rem; font-weight: bold; } }

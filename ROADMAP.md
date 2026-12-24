@@ -32,6 +32,8 @@ Updated 24 December 2026. The engines and miniatures are finished. What is left 
 | `src/salon.js` | The auction room show: star dome, chandelier train, carpets, small lamps, searchlights, timeline, control desk |
 | `src/spectacle.js` | Weather for each engine, mirror ball, northern lights, shooting stars, fireworks. One line per engine in `AIR` |
 | `src/pianola.js` | The self-playing piano. The tune is written out as note names at the top |
+| `src/settings.js` | Loaded first. Spots phones and holds their Low, Medium and High picture settings (`PICTURES`). `LITE` is null on a computer |
+| `src/touch.js` | Phones only: thumb stick, looking, tapping, the button, the menu settings and the speed counter |
 | `src/plaque.js`, `src/player.js`, `src/shadows.js` | Plaques; walking and the frame cap; shadows on the miniatures |
 
 ## Done
@@ -64,7 +66,7 @@ Everything here is about the building, the people and the visit. The engines and
 
 **Working side by side:** the auction room chat puts new things in `src/salon.js` and the depot chat in `src/depot.js`. Neither edits the other's part of `src/station.js`.
 
-**Speed check at the end (M).** Wait until the improvements are in. Before they began, typical frames took 6 to 8 ms, but the slowest one in twenty took about 12 ms while the floor turned and nearly 13 ms at Big Boy. The limit for 90 fps is 11.1 ms.
+**Speed check: passed (24 December 2026).** Measured live on the desktop PC (Radeon RX 9070 XT) at 2560 x 1440 with everything on. All rooms, all four turns, the miniatures and the Big Boy finale hold 90 fps. A typical frame needs 3 to 6 ms of processor time and 3 to 8 ms of graphics time; the limit is 11.1 ms. In the scenes measured, up to a third of frames arrive one screen refresh late, but an empty room does the same, so that is browser timing and not the scene. If the museum ever does need to be lighter, start with the floor reflection (about 1.5 ms of processor time).
 
 ### 1. The auction room
 
@@ -109,7 +111,8 @@ Everything here is about the building, the people and the visit. The engines and
 
 ### 7. Comfort and running well
 
-- [ ] **A settings menu (M).** Volume, mouse speed, picture quality, and a frame limit of 60, 90 or none.
+- [x] **Phones and tablets.** Landscape, with a stick for the left thumb, looking with the right and a button in the middle. Picture Low, Medium or High, a frame limit of 30 or 60, look speed and a speed counter. Add `?phone=1` to the address to see it on a computer. **Next:** test on a Pixel 9 Pro and adjust the settings.
+- [ ] **A settings menu for computers (M).** Volume, mouse speed, picture quality, and a frame limit of 60, 90 or none.
 - [ ] **Easier to read and use (M).** Larger plaque text, captions for announcements, less camera sway, a controller.
 - [ ] **Remember the visit (S).** Settings and engines already seen survive closing the page.
 

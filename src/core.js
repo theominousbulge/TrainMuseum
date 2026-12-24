@@ -9,12 +9,17 @@ const rnd = () => { _seed = (_seed * 16807) % 2147483647; return _seed / 2147483
 const FONT = '"Gill Sans MT","Gill Sans","Trebuchet MS",sans-serif';
 
 // ---------- textures ----------
+// Phones have far less picture memory: paint at full size as always, then keep a smaller copy. Nothing under 512 across is touched.
+function shrunk(c) {
+  const big = Math.max(c.width, c.height), k = Math.max(LITE.tex, 512 / big); if (k >= 1) return c;
+  const s = document.createElement('canvas'), g = s.getContext('2d'); s.width = Math.max(1, Math.round(c.width * k)); s.height = Math.max(1, Math.round(c.height * k)); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, s.width, s.height); c.width = c.height = 1; return s;
+}
 function canvasTex(w, h, draw, repeat, srgb = true) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   draw(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(c);
+  const t = new THREE.CanvasTexture(LITE ? shrunk(c) : c);
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
+  t.anisotropy = LITE ? LITE.sharp : 8;
   if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
   return t;
 }
@@ -116,18 +121,20 @@ renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.2;
 document.getElementById('stage').appendChild(renderer.domElement);
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(70, 1, .08, 260);
+const camera = new THREE.PerspectiveCamera(PHONE ? 60 : 70, 1, .08, 260);
 camera.rotation.order = 'YXZ'; camera.layers.enable(1); // layer 1: airborne dust and light shafts, left out of the floor reflection
 
 const GFX = { scale: 1, reflect: true, bloom: true, mirrorDiv: 2 };
 const hdr = (samples = 0) => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples });
-const rtScene = hdr(4), rtMirror = hdr(4), mirrorLod = { value: 1.6 }; // the blur stays the same width on the floor whatever size the reflection is drawn at
+if (LITE) Object.assign(GFX, { reflect: LITE.reflect, bloom: LITE.bloom });
+const rtScene = hdr(LITE ? LITE.msaa : 4), rtMirror = hdr(LITE ? LITE.msaa : 4), mirrorLod = { value: 1.6 }; // the blur stays the same width on the floor whatever size the reflection is drawn at
 rtMirror.texture.generateMipmaps = true; rtMirror.texture.minFilter = THREE.LinearMipmapLinearFilter; // soft, steady reflections
 // Cap runaway highlights before edges are smoothed, otherwise thin brass sparkles as you move.
+if (LITE) THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace(/RE_Direct\(/g, 'if (directLight.visible) RE_Direct('); // phones skip lamps that do not reach the spot being drawn
 THREE.ShaderChunk.opaque_fragment = 'outgoingLight = min(outgoingLight, vec3(7.));\n' + THREE.ShaderChunk.opaque_fragment;
 function resize() {
   const w = Math.max(2, innerWidth), h = Math.max(2, innerHeight);
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75) * GFX.scale); renderer.setSize(w, h);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, LITE ? LITE.px : 1.75) * GFX.scale); renderer.setSize(w, h);
   camera.aspect = w / h; camera.updateProjectionMatrix();
   const s = renderer.getDrawingBufferSize(new THREE.Vector2());
   rtScene.setSize(s.x, s.y);
@@ -171,7 +178,7 @@ function renderBloom() {
 const mirrorCam = new THREE.PerspectiveCamera(), mirrorMatrix = new THREE.Matrix4(), mirrorOn = { value: 1 };
 let floorMesh = null; mirrorCam.layers.enable(2); // layer 2: plain stand-ins that only the reflection sees
 function floorMaterial(map) {
-  const mat = std(0xffffff, .42, 0, { map, envMapIntensity: .25 });
+  const mat = std(0xffffff, .42, 0, { map, envMapIntensity: .25 }); if (LITE && !LITE.reflect) { mat.envMapIntensity = .7; mat.roughness = .3; return mat; }
   mat.onBeforeCompile = s => {
     Object.assign(s.uniforms, { tRefl: { value: rtMirror.texture }, mRefl: { value: mirrorMatrix }, reflOn: mirrorOn, reflLod: mirrorLod });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 mRefl; varying vec4 vRefl;')

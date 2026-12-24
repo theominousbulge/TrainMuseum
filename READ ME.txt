@@ -8,4 +8,6 @@ THE GRAND TURNTABLE
 Walk with W A S D, look with the mouse, press E to use things, Shift to run, Space to hop.
 Press Esc to get your mouse back. If it runs slowly, press G to turn the fancy graphics off.
 
+On a phone, hold it sideways. Left thumb walks, right thumb looks, tap to use things. Picture settings are in the menu.
+
 No internet connection is needed. Made with three.js (licence in the lib folder).

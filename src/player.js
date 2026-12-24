@@ -5,10 +5,10 @@ const solids = [];
 const solid = (x0, x1, z0, z1, top, bottom = 0) => { solids.push({ x0, x1, z0, z1, bottom, top: () => top }); };
 const blockers = []; // extra walls that are not boxes: (x, z) => true where nobody can stand
 
-const mkSpot = (x, y, z, tx, ty, tz, k, ang, size) => { const s = new THREE.SpotLight(0xffc98a, k, 26, ang, .7, 1.7); s.position.set(x, y, z); s.target.position.set(tx, ty, tz); s.castShadow = true; s.shadow.mapSize.set(size, size); s.shadow.bias = -.0004; s.shadow.normalBias = .025; s.shadow.camera.near = 1; s.shadow.autoUpdate = false; s.shadow.needsUpdate = true; scene.add(s, s.target); return s; };
+const mkSpot = (x, y, z, tx, ty, tz, k, ang, size) => { const s = new THREE.SpotLight(0xffc98a, k, 26, ang, .7, 1.7); s.position.set(x, y, z); s.target.position.set(tx, ty, tz); s.castShadow = true; s.shadow.mapSize.setScalar(LITE ? LITE.shadow : size); s.shadow.bias = -.0004; s.shadow.normalBias = .025; s.shadow.camera.near = 1; s.shadow.autoUpdate = false; s.shadow.needsUpdate = true; scene.add(s, s.target); return s; };
 
 // Never draw more than 90 pictures a second, whatever the screen can do. Both pages ask this before drawing.
-const FRAME = 1000 / 90; let frameAt = 0;
+let FRAME = 1000 / (PHONE ? SET.fps : 90), frameAt = 0; // phones choose 30 or 60
 const frameDue = now => { if (now < frameAt - 1.5) return false; frameAt = Math.max(frameAt, now - FRAME) + FRAME; return true; };
 
 // ---------- steam and sparks ----------
@@ -32,14 +32,15 @@ let cardPos = null; function showCard(t, sub, text, extra = '') { $('card').inne
 
 // ---------- player (same feel as the first museum) ----------
 const P = { pos: V3(-1.5, 0, 36), vel: V3(), yaw: .38, pitch: .02, ground: true, bob: 0, eye: 1.65, stepAcc: 0, eyeLag: 0, shake: 0 };
+const stick = { x: 0, y: 0, run: false }; // the thumb stick on a phone (touch.js)
 const keys = {}, RAD = .3; let dragging = false, target = null, underfoot = () => 'stone'; // underfoot: what the visitor is standing on, for the sound of the steps
 // Is (x, z) within a solid, widened by p? One with r stands turned by that angle about (cx, cz).
 function within(s, x, z, p) { if (s.r !== undefined) { const a = x - s.cx, c = z - s.cz; x = Math.cos(s.r) * a - Math.sin(s.r) * c; z = Math.sin(s.r) * a + Math.cos(s.r) * c; } return x > s.x0 - p && x < s.x1 + p && z > s.z0 - p && z < s.z1 + p; }
 function supportAt(x, z, feet) { let h = 0; for (const s of solids) if (within(s, x, z, .1)) { const t = s.top(); if (t <= feet + .5 && t > h) h = t; } return h; }
 function blocked(x, z, feet) { for (const f of blockers) if (f(x, z)) return true; for (const s of solids) if (within(s, x, z, RAD) && s.top() > feet + .5 && s.bottom < feet + 1.75) return true; return false; }
 function movePlayer(dt) {
-  const f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0), r = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
-  const run = keys.ShiftLeft || keys.ShiftRight, sp = run ? 7.4 : 4.1, l = Math.hypot(f, r) || 1, sn = Math.sin(P.yaw), cs = Math.cos(P.yaw), k = 1 - Math.exp(-dt * (P.ground ? 12 : 3));
+  const f = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) + stick.y, r = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0) + stick.x;
+  const run = keys.ShiftLeft || keys.ShiftRight || stick.run, sp = run ? 7.4 : 4.1, l = Math.max(1, Math.hypot(f, r)), sn = Math.sin(P.yaw), cs = Math.cos(P.yaw), k = 1 - Math.exp(-dt * (P.ground ? 12 : 3));
   P.vel.x = lerp(P.vel.x, (-sn * f + cs * r) / l * sp, k); P.vel.z = lerp(P.vel.z, (-cs * f - sn * r) / l * sp, k);
   if (P.ground && keys.Space) { P.vel.y = 4.6; P.ground = false; }
   const n = Math.ceil(Math.hypot(P.vel.x, P.vel.z) * dt / .12) || 1;
@@ -60,7 +61,7 @@ function pickTarget() {
 const canvas = renderer.domElement;
 function play() { calmMouse(); $('go').blur(); if (!state.on) { if (state.t0) begin(); else if (!TOUR.gliding) { TOUR.enter(); document.body.classList.add('gliding'); } } Snd.start(); capture(); }
 // Browsers refuse to take the mouse back straight after Esc. Until they allow it the view follows the free mouse, and the next key or click tries again.
-function capture() { try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* the free mouse still works */ } }
+function capture() { if (PHONE) return; try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* the free mouse still works */ } }
 let pausedAt = 0, settle = 0;
 // Taking or releasing the mouse can report the cursor's jump as one huge movement. Ignore movement for a moment afterwards, and any single leap.
 const calmMouse = () => { settle = performance.now() + 150; }, leap = e => performance.now() < settle || Math.abs(e.movementX) > 300 || Math.abs(e.movementY) > 300;
