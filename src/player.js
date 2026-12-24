@@ -28,7 +28,12 @@ function updateParticles(dt) {
 
 // ---------- HUD ----------
 let toastT; function toast(s) { $('toast').textContent = s; $('toast').classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.remove('show'), 4200); }
-let cardPos = null; function showCard(t, sub, text, extra = '') { $('card').innerHTML = `<h2>${t}</h2><em>${sub}</em><p>${text}</p>${extra && `<p class="home">${extra}</p>`}`; $('card').classList.add('show'); cardPos = P.pos.clone(); }
+// A plaque's text stays up, wherever the visitor walks, until it is closed. Nothing else can be used meanwhile.
+let cardOpen = false; function showCard(t, sub, text, extra = '') { $('card').innerHTML = `<h2>${t}</h2><em>${sub}</em><p>${text}</p>${extra && `<p class="home">${extra}</p>`}<p class="close">${PHONE ? 'Tap to close' : 'Press <kbd>E</kbd> to close'}</p>`; $('card').classList.add('show'); cardOpen = true; fitCard(); }
+function closeCard() { $('card').classList.remove('show'); cardOpen = false; }
+// The lettering is as large as the window allows (style.css), and shrinks only if a long text would not fit.
+function fitCard() { const c = $('card'); c.style.fontSize = ''; if (PHONE) return void (c.scrollTop = 0); for (let s = parseFloat(getComputedStyle(c).fontSize); s > 12 && c.offsetHeight > innerHeight - 32; s--) c.style.fontSize = s - 1 + 'px'; }
+addEventListener('resize', () => { if (cardOpen) fitCard(); });
 
 // ---------- player (same feel as the first museum) ----------
 const P = { pos: V3(-1.5, 0, 36), vel: V3(), yaw: .38, pitch: .02, ground: true, bob: 0, eye: 1.65, stepAcc: 0, eyeLag: 0, shake: 0 };
@@ -54,6 +59,7 @@ function movePlayer(dt) {
 }
 function placeCamera() { camera.position.set(P.pos.x, P.pos.y + P.eye + P.eyeLag + Math.sin(P.bob * 3.8) * .025 + P.shake * Math.sin(performance.now() * .071), P.pos.z); camera.rotation.set(P.pitch, P.yaw, 0); }
 function pickTarget() {
+  if (cardOpen) { target = null; $('prompt').classList.remove('show'); return; }
   const d = camera.getWorldDirection(V3()), v = V3(); let best = null, bs = 0;
   for (const o of interact) { if (o.when && !o.when()) continue; v.copy(o.pos).sub(camera.position); const l = v.length(); if (l > o.r) continue; const a = v.dot(d) / l; if (a < (o.min || .84)) continue; if (a > bs) { bs = a; best = o; } }
   target = best; $('prompt').classList.toggle('show', !!best); if (best) $('what').textContent = best.label();
@@ -78,6 +84,6 @@ addEventListener('keydown', e => {
   if (e.code === 'Escape' && !state.on && state.t0 && !e.repeat) { if (performance.now() - pausedAt > 250) play(); return; }
   if (state.on && !document.pointerLockElement && e.code !== 'Escape') capture();
   if (!state.on && !TOUR.gliding) return; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
-  keys[e.code] = true; if (e.code === 'Escape' && !document.pointerLockElement) return e.repeat ? undefined : pause(); if (e.repeat || !state.on) return; if (e.code === 'KeyE' && target) target.act();
+  keys[e.code] = true; if (e.code === 'Escape' && !document.pointerLockElement) return e.repeat ? undefined : pause(); if (e.repeat || !state.on) return; if (e.code === 'KeyE') { if (cardOpen) closeCard(); else if (target) target.act(); }
 });
 addEventListener('keyup', e => keys[e.code] = false); addEventListener('blur', () => { for (const k in keys) keys[k] = false; });

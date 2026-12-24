@@ -169,7 +169,7 @@ function updateExhibit(dt) {
   M.fire.emissiveIntensity = (s.notch ? 4 : 1.6) * (1 + Math.sin(T * 17) * .12 + Math.sin(T * 29) * .1);
 }
 function update(dt) {
-  T += dt; if (state.on) { movePlayer(dt); placeCamera(); pickTarget(); if (cardPos && cardPos.distanceTo(P.pos) > 2.2) { $('card').classList.remove('show'); cardPos = null; } } else if (!state.t0 && TOUR.update()) begin();
+  T += dt; if (state.on) { movePlayer(dt); placeCamera(); pickTarget(); } else if (!state.t0 && TOUR.update()) begin();
   tickClocks(); if (state.on) { ambience(dt); gallery.tick(); } roomSound(); updateTurn(dt); runMachinery(dt); salon.update(dt); updateExhibit(dt); updateParticles(dt); for (const g of glow) g.mat.emissiveIntensity = lerp(g.mat.emissiveIntensity, !turn.on && EX[turn.i + g.s] ? 1.6 + .5 * Math.sin(T * 3) : 0, Math.min(1, dt * 6));
   // warm and bright in the depot, hushed in the showroom; the stage lamps sink while the floor turns
   mood = lerp(mood, smooth(-28, -22, P.pos.x), 1 - Math.exp(-dt * 4)); scene.environmentIntensity = lerp(.6, .2 + .3 * salon.house, mood); hemi.intensity = lerp(.65, .14 + .36 * salon.house, mood); const e2 = turn.on ? smooth(.3, .7, turn.t) : 0, nx = EX[turn.to], dim = salon.stage * (turn.on ? 1 : 1 + .45 * Math.sin(PI * turn.cue)), x = EX[turn.i]; const f = q => q.key * (q.i > 2 ? .8 : .33); key.intensity = lerp(x.key, nx.key, e2) * dim; lamp.intensity = lerp(x.lamp, nx.lamp, e2) * dim; fill.intensity = lerp(f(x), f(nx), e2) * dim;

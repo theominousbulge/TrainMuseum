@@ -28,10 +28,9 @@ if (PHONE) (() => {
     else if (e.pointerId === look.id) { look.id = null; if (e.type === 'pointerup' && state.on && look.far < 12 && performance.now() - look.t < 350) { const { x, y } = spot(e); tap(x, y); } }
   };
   pad.addEventListener('pointerup', up); pad.addEventListener('pointercancel', up);
-  const closeCard = () => { $('card').classList.remove('show'); cardPos = null; };
   // A quick tap closes the open sign, or uses the thing under the finger if it is within reach.
   function tap(x, y) {
-    if (cardPos) return closeCard(); const v = V3(); let best = null, near = 64;
+    if (cardOpen) return closeCard(); const v = V3(); let best = null, near = 64;
     for (const o of interact) { if (o.when && !o.when() || camera.position.distanceTo(o.pos) > o.r) continue; v.copy(o.pos).project(camera); if (v.z > 1) continue; const d = Math.hypot((v.x + 1) / 2 * viewW() - x, (1 - v.y) / 2 * viewH() - y); if (d < near) { near = d; best = o; } }
     if (best) best.act();
   }

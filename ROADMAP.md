@@ -9,7 +9,7 @@ Updated 24 December 2026. The engines and miniatures are finished. What is left 
 - One engine drawn at a time, two only while the ring is moving. Engines are seen strictly in order, and the ends do not join up.
 - At most 90 frames a second (`FRAME` in `src/player.js`). A screen that refreshes more slowly sets its own limit.
 - At most 11 shadow lamps ([12 makes surfaces vanish](roadmap/12-lamps-breaks.jpg)). There are 3 now, however many engines are added.
-- **Before putting an update online, raise the number in every `?v=5` in `index.html`.** Browsers keep files for ten minutes, and a mix of old and new files breaks the engines.
+- **Before putting an update online, raise the number in every `?v=6` in `index.html`.** Browsers keep files for ten minutes, and a mix of old and new files breaks the engines.
 - `rnd()` is one shared random sequence, so adding or removing a call reshuffles what is built after it.
 - Engines and tables are built in small steps, so that the loading dots keep moving and phones can build the next one between turns, so their builders are generators (`function*`) with a `yield` between small pieces of work. Call one with `yield*`. Forgetting that gives a broken model, not an error. Each has a fixed starting point in the random numbers (`dice` in its `exhibit` entry).
 - `o.eng` and `o.table` of an exhibit exist only while `o.ready` is true.
@@ -121,7 +121,8 @@ Everything here is about the building, the people and the visit. The engines and
 - [x] **A quicker first visit (added 24 December).** The first time a browser opens the museum it has to build about 100 small graphics programs. They are now built side by side and nothing is drawn until they are ready, and the big drawing before the doors open is split into small parts (`rooms`, `engines` and `rehearseSlowly` in `src/backstage.js`). Made after a visitor's graphics chip (RTX 3070) was reset while loading; the cause of that reset is not proven.
 - [ ] **Fewer draw commands (M, optional).** Measured on the desktop PC: 200 to 1,000 for each picture, taking 3.5 to 6 of the 11 thousandths of a second available. Each costs about 3.5 millionths, so halving them saves at most a quarter of that time, not half. Best place to start: the shadows of the stage (388 commands), which could be merged because shadows have no colours.
 - [ ] **A settings menu for computers (M).** Volume, mouse speed, picture quality, and a frame limit of 60, 90 or none.
-- [ ] **Easier to read and use (M).** Larger plaque text, captions for announcements, less camera sway, a controller.
+- [x] **Bigger plaque text that stays (added 24 December).** It stays up wherever the visitor walks until E is pressed again (a tap on phones), says so at the bottom, and nothing else can be used meanwhile. `showCard` in `src/player.js`.
+- [ ] **Easier to read and use (M).** Captions for announcements, less camera sway, a controller.
 - [ ] **Remember the visit (S).** Settings and engines already seen survive closing the page.
 
 ### Decided against
