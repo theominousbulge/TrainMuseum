@@ -159,7 +159,7 @@ const salon = (() => {
   const burst = at => { for (let i = 0; i < 46; i++) { const a = r() * TAU; emit(at.x - 2.2 - r() * .8, .4 + r() * .3, at.z + (r() - .5) * 9, -.3 - r() * .5, .3 + r() * .7, Math.sin(a) * .4, 1.8 + r() * 1.4, .4, 2.6, .8, .68, .56, .05); } for (let i = 0; i < 60; i++) emit(at.x - 2.4 - r(), 4.5 + r() * 3.5, at.z + (r() - .5) * 11, (r() - .5) * .5, -.1, (r() - .5) * .5, 2.6 + r() * 1.8, .03, .02, 2.4, 1.6, .6, .9, .35); }; // steam at the wheels, and a little gold dust from above
   function update(dt) {
     T += dt; stars.material.uniforms.T.value = dust.material.uniforms.T.value = T; const e = EX[turn.i], n = EX[turn.to], ease = 1 - Math.exp(-dt * 3), near = P.pos.x > X1;
-    if (play < 0 && state.on && P.pos.x > ROOM - 1.6) { play = 0; Snd.hiss({ f: 180, q: .8, vol: .3, a: 1.4, hold: .6, r: 1 }); [131, 196].forEach(f => Snd.tone(f, { type: 'triangle', vol: .07, a: 1.6, hold: .7, r: .9 })); clockwork.kick(1); }
+    if (play < 0 && state.on && P.pos.x > ROOM - 1.6 && e.ready) { play = 0; Snd.hiss({ f: 180, q: .8, vol: .3, a: 1.4, hold: .6, r: 1 }); [131, 196].forEach(f => Snd.tone(f, { type: 'triangle', vol: .07, a: 1.6, hold: .7, r: .9 })); clockwork.kick(1); }
     if (play >= 0 && play < LONG) { play += dt; if (play > 2.7 && !found) { found = S.met = true; chord(); burst(e.at); for (const f of S.arrive) f(e); } }
     const opening = play < 0 ? 0 : smooth(2.5, 3.6, play), warm = play < 0 ? 0 : smooth(3.3, LONG, play), t = turn.t, dark = turn.on ? smooth(0, .12, t) * (1 - .35 * smooth(.9, 1, t)) : 0;
     if (turn.on) S.was = true; else if (S.was) { S.was = false; if (near) { S.met = true; chord(); burst(e.at); for (const f of S.arrive) f(e); } }

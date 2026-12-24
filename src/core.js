@@ -10,7 +10,7 @@ const FONT = '"Gill Sans MT","Gill Sans","Trebuchet MS",sans-serif';
 
 // ---------- textures ----------
 // Phones have far less picture memory: paint at full size as always, then keep a smaller copy. Nothing under 512 across is touched.
-const painted = [];
+let painted = []; // pictures whose full-size copy in ordinary memory can go once the graphics chip has them. While an engine is being built, backstage.js swaps in that engine's own list
 function shrunk(c) {
   const big = Math.max(c.width, c.height), k = Math.max(LITE.tex, 512 / big); if (k >= 1) return c;
   const s = document.createElement('canvas'), g = s.getContext('2d'); s.width = Math.max(1, Math.round(c.width * k)); s.height = Math.max(1, Math.round(c.height * k)); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, s.width, s.height); c.width = c.height = 1; return s;
@@ -18,7 +18,7 @@ function shrunk(c) {
 function canvasTex(w, h, draw, repeat, srgb = true) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   draw(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(LITE ? shrunk(c) : c); if (LITE) painted.push(t);
+  const t = new THREE.CanvasTexture(LITE ? shrunk(c) : c); painted.push(t);
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = LITE ? LITE.sharp : 8;
   if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
@@ -78,7 +78,7 @@ const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Eule
 class Builder {
   constructor() { this.parts = new Map(); }
   addM(geo, mat, matrix) {
-    const g = geo.index && !LITE ? geo.toNonIndexed() : geo.clone(); // phones keep corners shared, which takes a fraction of the room
+    const g = geo.clone(); // corners stay shared between triangles, which takes less than half the room
     g.applyMatrix4(matrix);
     if (!this.parts.has(mat)) this.parts.set(mat, []);
     this.parts.get(mat).push(g);
@@ -100,41 +100,43 @@ class Builder {
   }
   sphere(mat, r, x, y, z, sx = 1, sy = 1, sz = 1) { return this.add(new THREE.SphereGeometry(r, 24, 16), mat, x, y, z, 0, 0, 0, V3(sx, sy, sz)); }
   lathe(mat, pts, x, y, z, rx = 0, ry = 0, rz = 0, seg = 32) { return this.add(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), seg), mat, x, y, z, rx, ry, rz); }
-  build(cast = true, receive = true) {
+  build(cast, receive) { const job = this.building(cast, receive); let q; do q = job.next(); while (!q.done); return q.value; }
+  // The same in small steps, for work that goes on while visitors walk about: const m = yield* b.building();
+  *building(cast = true, receive = true) {
     const group = new THREE.Group();
     for (const [mat, list] of this.parts) {
       const n = list.reduce((s, g) => s + g.attributes.position.count, 0), out = new THREE.BufferGeometry();
       for (const [name, size] of [['position', 3], ['normal', 3], ['uv', 2]]) {
         const arr = new Float32Array(n * size); let o = 0;
-        for (const g of list) { arr.set(g.attributes[name].array, o); o += g.attributes[name].array.length; }
-        out.setAttribute(name, new THREE.BufferAttribute(arr, size));
+        let some = 0; for (const g of list) { arr.set(g.attributes[name].array, o); o += g.attributes[name].array.length; if ((some += g.attributes[name].array.length) > 150000) { some = 0; yield; } }
+        out.setAttribute(name, new THREE.BufferAttribute(arr, size)); yield;
       }
-      if (LITE) {
-        const ix = new (n < 65536 ? Uint16Array : Uint32Array)(list.reduce((s, g) => s + (g.index || g.attributes.position).count, 0)); let o = 0, first = 0;
-        for (const g of list) { const k = g.attributes.position.count, q = g.index && g.index.array; if (q) for (let i = 0; i < q.length; i++) ix[o++] = q[i] + first; else for (let i = 0; i < k; i++) ix[o++] = i + first; first += k; }
+      {
+        const ix = new (n < 65536 ? Uint16Array : Uint32Array)(list.reduce((s, g) => s + (g.index || g.attributes.position).count, 0)); let o = 0, first = 0, some = 0;
+        for (const g of list) { const k = g.attributes.position.count, q = g.index && g.index.array; if (q) for (let i = 0; i < q.length; i++) ix[o++] = q[i] + first; else for (let i = 0; i < k; i++) ix[o++] = i + first; first += k; if ((some += q ? q.length : k) > 150000) { some = 0; yield; } }
         out.setIndex(new THREE.BufferAttribute(ix, 1)); out.userData.finished = true;
       }
       const mesh = new THREE.Mesh(out, mat); mesh.castShadow = cast; mesh.receiveShadow = receive;
-      group.add(mesh);
+      group.add(mesh); yield;
     }
-    if (LITE) this.parts = new Map(); // the pieces are not needed again
+    this.parts = new Map(); // the pieces are not needed again
     return group;
   }
 }
 
-// Phones only. Once the graphics chip has its own copy of a shape or a picture, the one in ordinary memory is thrown away.
-function slimShapes(root) {
-  const done = new Set(), drop = function () { this.array = new this.array.constructor(0); };
-  root.traverse(o => {
-    const g = o.geometry; if (!g || !g.userData.finished || done.has(g)) return; done.add(g); g.computeBoundingSphere();
-    const n = g.attributes.normal.array, k = n.length / 3, s = new Int16Array(k * 4); for (let i = 0; i < k; i++) for (let j = 0; j < 3; j++) s[i * 4 + j] = Math.round(clamp(n[i * 3 + j], -1, 1) * 32767);
-    g.setAttribute('normal', new THREE.BufferAttribute(s, 4, true)); for (const a of [...Object.values(g.attributes), g.index]) a.onUpload(drop);
-  });
+// Once the graphics chip has its own copy of a shape or a picture, the one in ordinary memory is thrown away.
+const dropArray = function () { this.array = new this.array.constructor(0); };
+function* slimShape(g) {
+  if (!g || !g.userData.finished || g.userData.slim) return; g.userData.slim = true; g.computeBoundingSphere(); yield;
+  const n = g.attributes.normal.array, k = n.length / 3, s = new Int16Array(k * 4);
+  for (let i = 0; i < k; i++) { for (let j = 0; j < 3; j++) s[i * 4 + j] = Math.round(clamp(n[i * 3 + j], -1, 1) * 32767); if (i % 60000 === 59999) yield; }
+  g.setAttribute('normal', new THREE.BufferAttribute(s, 4, true)); for (const a of [...Object.values(g.attributes), g.index]) a.onUpload(dropArray);
 }
-function slimPictures(root) {
+function slimShapes(root) { root.traverse(o => { for (const _ of slimShape(o.geometry)); }); }
+// Returns the pictures that could not go yet, because nothing has drawn them.
+function slimPictures(root, list) {
   const users = new Map(); root.traverse(o => { for (const m of [o.material].flat()) if (m) for (const k in m) { const t = m[k]; if (t && t.isTexture) { if (!users.has(t.source)) users.set(t.source, new Set()); users.get(t.source).add(t); } } });
-  for (const t of painted) { const all = users.get(t.source); if (all && [...all].every(q => renderer.properties.get(q).__version === q.version)) t.image.width = t.image.height = 1; } // only pictures that have been drawn everywhere they are used
-  painted.length = 0;
+  return list.filter(t => { const all = users.get(t.source); if (!all || ![...all].every(q => renderer.properties.get(q).__version === q.version)) return true; t.image.width = t.image.height = 1; return false; });
 }
 
 // ---------- renderer, planar floor reflection, bloom ----------
@@ -152,7 +154,7 @@ if (LITE) Object.assign(GFX, { reflect: LITE.reflect, bloom: LITE.bloom });
 const rtScene = hdr(LITE ? LITE.msaa : 4), rtMirror = hdr(LITE ? LITE.msaa : 4), mirrorLod = { value: 1.6 }; // the blur stays the same width on the floor whatever size the reflection is drawn at
 rtMirror.texture.generateMipmaps = true; rtMirror.texture.minFilter = THREE.LinearMipmapLinearFilter; // soft, steady reflections
 // Cap runaway highlights before edges are smoothed, otherwise thin brass sparkles as you move.
-if (LITE) THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace(/RE_Direct\(/g, 'if (directLight.visible) RE_Direct('); // phones skip lamps that do not reach the spot being drawn
+THREE.ShaderChunk.lights_fragment_begin = THREE.ShaderChunk.lights_fragment_begin.replace(/RE_Direct\(/g, 'if (directLight.visible) RE_Direct('); // skip lamps that do not reach the spot being drawn
 THREE.ShaderChunk.opaque_fragment = 'outgoingLight = min(outgoingLight, vec3(7.));\n' + THREE.ShaderChunk.opaque_fragment;
 function resize() {
   const w = Math.max(2, innerWidth), h = Math.max(2, innerHeight);

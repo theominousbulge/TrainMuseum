@@ -1,4 +1,4 @@
-// Loaded first of all. Decides whether this is a phone or tablet, and remembers its settings. On a computer LITE is null and nothing changes.
+// Loaded first of all. Decides whether this is a phone or tablet, and remembers its settings. On a computer LITE is null.
 // To try the phone version on a computer, add ?phone=1 to the address.
 const PHONE = (() => { const q = new URLSearchParams(location.search).get('phone'); return q ? q !== '0' : matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod/.test(navigator.userAgent); })();
 // iPhones and iPads close a page that uses much memory, so they start on Low.

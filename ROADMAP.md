@@ -10,6 +10,8 @@ Updated 24 December 2026. The engines and miniatures are finished. What is left 
 - At most 90 frames a second (`FRAME` in `src/player.js`). A screen that refreshes more slowly sets its own limit.
 - At most 11 shadow lamps ([12 makes surfaces vanish](roadmap/12-lamps-breaks.jpg)). There are 3 now, however many engines are added.
 - `rnd()` is one shared random sequence, so adding or removing a call reshuffles what is built after it.
+- Engines and tables are built after the doors open, a little at a time, so their builders are generators (`function*`) with a `yield` between small pieces of work. Call one with `yield*`. Forgetting that gives a broken model, not an error. Each has a fixed starting point in the random numbers (`dice` in its `exhibit` entry).
+- `o.eng` and `o.table` of an exhibit exist only while `o.ready` is true.
 
 ## Where things are
 
@@ -17,6 +19,7 @@ Updated 24 December 2026. The engines and miniatures are finished. What is left 
 |---|---|
 | `src/station.js` | Depot, passage and showroom. Sizes are in `ST` at the top |
 | `src/station-app.js` | Turntable, buttons, lamps, announcements. Each engine is one `exhibit({...})` entry |
+| `src/backstage.js` | Builds the engines and tables behind the scenes. A computer keeps all five; a phone keeps the one on show and the next |
 | `src/travellers.js` | People, posters, sunbeams and station sounds |
 | `src/depot.js` | Everything that furnishes the depot: benches, desk, booths, stalls, map wall, posters, banners, luggage, carts, the cat, and the town outside the windows |
 | `src/jupiter.js` | The full-size Jupiter, modelled from photographs of the working replica. `src/american.js` still makes the tabletop ones |
@@ -112,7 +115,9 @@ Everything here is about the building, the people and the visit. The engines and
 ### 7. Comfort and running well
 
 - [x] **Phones and tablets.** Landscape, with a stick for the left thumb, looking with the right and a button in the middle. Picture Low, Medium or High, look speed and a speed counter. Locked at 30 fps. Add `?phone=1` to the address to see it on a computer. Works well on a Pixel 9 Pro.
-- [ ] **iPhones: waiting for a test.** The first version crashed one with "A problem repeatedly occurred", which means too much memory. Phones now share corners between triangles and throw away the spare copies of shapes and pictures (`slimShapes` and `slimPictures` in `src/core.js`): shapes in ordinary memory went from 404 MB to 24, and on the graphics chip from 404 to 183. iPhones start on Low, and a phone that dies while loading goes to Low by itself. If one still crashes, the next step is to load one engine at a time.
+- [ ] **iPhones: waiting for a test.** The first version crashed one with "A problem repeatedly occurred", which means too much memory. iPhones start on Low, and a phone that dies while loading goes to Low by itself.
+- [x] **Less memory, faster opening (added 24 December).** On phones and computers, triangles share corners and the spare copies of shapes and pictures are thrown away (`slimShape` and `slimPictures` in `src/core.js`). Engines are built after the doors open. Shapes: ordinary memory 404 MB to 24, graphics chip 404 MB to 183 on a computer and about 80 to 110 on a phone. Opening on the desktop PC: 8.3 seconds to 3.1. If the graphics chip resets, the page has to be opened again.
+- [ ] **Fewer draw commands (M, optional).** Measured on the desktop PC: 200 to 1,000 for each picture, taking 3.5 to 6 of the 11 thousandths of a second available. Each costs about 3.5 millionths, so halving them saves at most a quarter of that time, not half. Best place to start: the shadows of the stage (388 commands), which could be merged because shadows have no colours.
 - [ ] **A settings menu for computers (M).** Volume, mouse speed, picture quality, and a frame limit of 60, 90 or none.
 - [ ] **Easier to read and use (M).** Larger plaque text, captions for announcements, less camera sway, a controller.
 - [ ] **Remember the visit (S).** Settings and engines already seen survive closing the page.

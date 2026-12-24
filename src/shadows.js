@@ -10,6 +10,8 @@ const watchShadows = (() => {
     const old = light.userData.cache; if (old && old.still) old.still.stale = true; light.userData.cache = { movers, stage, group: table.group, still: old ? old.still : null, moved: false }; // one lamp can be handed from table to table
   };
 
+  watch.forget = table => { for (const root of table.movers) root.traverse(o => tiny.delete(o)); }; // the table is being taken away
+
   smap.render = function (lights, root, cam) {
     if (!smap.enabled || !smap.autoUpdate && !smap.needsUpdate) return; // the floor reflection reuses the shadows of the main view
     const rest = [];

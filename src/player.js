@@ -61,6 +61,7 @@ function pickTarget() {
 const canvas = renderer.domElement;
 function play() { calmMouse(); $('go').blur(); if (!state.on) { if (state.t0) begin(); else if (!TOUR.gliding) { TOUR.enter(); document.body.classList.add('gliding'); } } Snd.start(); capture(); }
 // Browsers refuse to take the mouse back straight after Esc. Until they allow it the view follows the free mouse, and the next key or click tries again.
+if (!PHONE) canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (document.pointerLockElement) document.exitPointerLock(); if (state.on) pause(); $('go').onclick = () => location.reload(); $('go').textContent = 'Start again'; document.querySelector('#title p').textContent = 'The graphics chip was reset, so the museum has to open again.'; }); // the spare copies of shapes and pictures are gone, so it cannot carry on by itself; phones have their own message in touch.js
 function capture() { if (PHONE) return; try { const p = canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* the free mouse still works */ } }
 let pausedAt = 0, settle = 0;
 // Taking or releasing the mouse can report the cursor's jump as one huge movement. Ignore movement for a moment afterwards, and any single leap.

@@ -1,17 +1,17 @@
 // The people of the miniature. Still as figurines until the button is pressed, then very much alive.
-// Drawn as six instanced meshes, so a few hundred of them cost next to nothing.
-function buildCrowd(people, group, height, trackZ, { stay = false, look = null } = {}) {
+// Drawn as six instanced meshes, so a few hundred of them cost next to nothing. A generator, like the tables, so that they arrive a few at a time.
+function* buildCrowd(people, group, height, trackZ, { stay = false, look = null } = {}) {
   const n = people.length, tinted = rough => std(0xffffff, rough, 0), coat = tinted(.85), mk = (geo, mat, count) => { const m = new THREE.InstancedMesh(geo, mat, count); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; group.add(m); return m; };
   const body = mk(new THREE.CylinderGeometry(.0062, .0095, .036, 8).translate(0, .018, 0), coat, n), head = mk(new THREE.SphereGeometry(.0064, 9, 7).translate(0, .0415, 0), std(0xc99a78, .8, 0), n);
   const brim = mk(new THREE.CylinderGeometry(.0105, .0105, .0015, 10).translate(0, .001, 0), tinted(.9), n), crown = mk(new THREE.CylinderGeometry(.006, .0066, .009, 8).translate(0, .0055, 0), tinted(.9), n);
   const arm = mk(new THREE.CylinderGeometry(.0017, .0022, .02, 5).translate(0, -.0095, 0), coat, n * 2);
   const coats = [0x1c1d21, 0x34383d, 0x1d3c78, 0x5a1a20, 0x5b4431, 0x33432a, 0xd8cdb2, 0x7a5a34], hats = [0x141416, 0x2a2320, 0x5a4130, 0x8b7a58], col = new THREE.Color();
-  people.forEach((p, i) => {
-    p.ph = rnd() * TAU; p.pep = .55 + rnd() * .65; p.rate = 5.2 + rnd() * 2.6; p.face = rnd() * TAU; p.hat = rnd() < .85; p.tosses = p.hat && rnd() < .4; p.side = Math.sign(p.z - trackZ(p.x)) || 1; p.off = Math.abs(p.z - trackZ(p.x));
+  yield; for (let i = 0; i < n; i++) {
+    const p = people[i]; if (i % 100 === 99) yield; p.ph = rnd() * TAU; p.pep = .55 + rnd() * .65; p.rate = 5.2 + rnd() * 2.6; p.face = rnd() * TAU; p.hat = rnd() < .85; p.tosses = p.hat && rnd() < .4; p.side = Math.sign(p.z - trackZ(p.x)) || 1; p.off = Math.abs(p.z - trackZ(p.x));
     // where they run to: closer to the spike, but never onto the rails
     const far = clamp((p.off - .3) / .6, 0, 1); p.tx = p.x * lerp(.86, .6, far); p.to = Math.max(.085, p.off * lerp(.82, .5, far)); if (stay) { p.tx = p.x; p.to = p.off; }
     col.set(p.coat === undefined ? coats[rnd() * coats.length | 0] : p.coat); body.setColorAt(i, col); arm.setColorAt(i * 2, col); arm.setColorAt(i * 2 + 1, col); col.set(hats[rnd() * hats.length | 0]); brim.setColorAt(i, col); crown.setColorAt(i, col);
-  });
+  }
   const base = new THREE.Matrix4(), loc = new THREE.Matrix4(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), pos = V3(), scl = V3();
   // life: 0 figurine, 1 awake. joy: 0 calm, 1 leaping about.
   const pose = (t, life, joy, run) => {
@@ -29,7 +29,7 @@ function buildCrowd(people, group, height, trackZ, { stay = false, look = null }
     });
     for (const o of [body, head, brim, crown, arm]) o.instanceMatrix.needsUpdate = true;
   };
-  pose(0, 0, 0, 0); return { pose, meshes: [body, head, brim, crown, arm] };
+  yield; pose(0, 0, 0, 0); yield; return { pose, meshes: [body, head, brim, crown, arm] };
 }
 
 // Tiny voices: a chatter when they wake, and proper cheering for the golden spike.
