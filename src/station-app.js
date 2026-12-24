@@ -103,7 +103,7 @@ const DESK = -9.6, glow = [-1, 1].map(s => {
 // Only ever one step: there is no way to name an engine further along, and the ends do not join up.
 const onDisc = () => Math.hypot(P.pos.x - ST.CX, P.pos.z) > ST.IN - .35 && P.pos.x > ST.CX;
 function go(d) {
-  if (turn.on) return; if (!EX[turn.i + d]) { Snd.clink(0); toast(d < 0 ? 'Rocket is the first. There is nothing before her' : 'Big Boy is the last. After her came the diesels'); return; }
+  if (turn.on) return; if (!EX[turn.i + d]) { Snd.clink(0); clockwork.kick(d); toast(d < 0 ? 'Rocket is the first. There is nothing before her' : 'Big Boy is the last. After her came the diesels'); return; }
   if (onDisc()) { toast('Please step back into the auction room first'); return; }
   Object.assign(turn, { to: turn.i + d, dir: d, t: 0, on: true, was: 0 }); for (const e of EX) e.s.notch = 0; Snd.clink(2); standClear(d); Snd.hiss({ f: 130, q: .8, vol: .5, a: 1.2, hold: turn.SECS - 3, r: 1.6 }); Snd.hiss({ f: 420, q: 3, vol: .06, a: 1, hold: turn.SECS - 3, r: 1.4 }); board('', 'PLEASE STAND CLEAR', -1);
 }
@@ -127,7 +127,23 @@ function updateTurn(dt) {
 }
 blockers.push((x, z) => { const dx = x - ST.CX, r = Math.hypot(dx, z); if (x < ST.ROOM + .6 || dx < 0 && Math.abs(z) < ST.DOOR || r < ST.IN - .45) return false; return turn.on || Math.abs(Math.atan2(z, dx)) > ST.OPEN - .4 / r || r > ST.OUT - .9; });
 
+stage.add(clockwork.group);
 stage.traverse(m => { if (m.isMesh && !m.isInstancedMesh) m.receiveShadow = true; }); // signs, plaques and ropes too, or the sun would reach them through the roof
+
+// ---------- the machinery behind it all ----------
+// The great wheel on the rear wall keeps pace with the floor. While the floor turns, steam leaks from the gap round its edge and the ground trembles a little.
+let ringRate = 0, ringSeen = 0;
+function runMachinery(dt) {
+  const at = turn.on ? turn.dir * turn.was : 0; ringRate = turn.on && dt ? STEP * (at - ringSeen) / dt : 0; ringSeen = at;
+  const pace = Math.min(1, Math.abs(ringRate) / .45); clockwork.update(dt, turn.on ? ringRate * 3 : EX[turn.i].table.moving ? .5 : 0, turn.on);
+  P.shake = state.on ? .0045 * pace * smooth(ST.X1, ST.ROOM + 2, P.pos.x) : 0;
+  for (let i = Math.floor(dt * 80 * pace + Math.random()); i > 0; i--) { const a = (Math.random() - .5) * 2.1, r = ST.IN + .12; emit(ST.CX + Math.cos(a) * r, .1, Math.sin(a) * r, (Math.random() - .5) * .3, .2 + Math.random() * .35, (Math.random() - .5) * .3 + turn.dir * .3, 1.8 + Math.random() * 1.2, .45, 2.4, .74, .64, .58, .045); }
+}
+
+// ---------- how the rooms sound ----------
+// Stone floors ring and echo in the depot; the auction room is hushed, with carpet in the middle and hollow boards on the turning floor.
+underfoot = () => { const { x, y, z } = P.pos, dx = x - ST.CX, r = Math.hypot(dx, z); return y > .3 || dx > 0 && r > ST.IN ? 'wood' : r < 5 || x > ST.ROOM && x < -17.4 && Math.abs(z) < 1.5 ? 'carpet' : 'stone'; };
+const roomSound = () => Snd.room(smooth(ST.X1 + 1.5, ST.ROOM + 1.5, P.pos.x), state.on);
 
 // ---------- opening view, and the loop ----------
 Object.assign(P.pos, { x: ST.XC, y: 0, z: 25.6 }); P.yaw = 0; P.pitch = .07;
@@ -143,9 +159,9 @@ function updateExhibit(dt) {
 }
 function update(dt) {
   T += dt; if (state.on) { movePlayer(dt); placeCamera(); pickTarget(); if (cardPos && cardPos.distanceTo(P.pos) > 2.2) { $('card').classList.remove('show'); cardPos = null; } } else if (!state.t0 && TOUR.update()) begin();
-  tickClocks(); if (state.on) ambience(dt); updateTurn(dt); updateExhibit(dt); updateParticles(dt); for (const g of glow) g.mat.emissiveIntensity = lerp(g.mat.emissiveIntensity, !turn.on && EX[turn.i + g.s] ? 1.6 + .5 * Math.sin(T * 3) : 0, Math.min(1, dt * 6));
+  tickClocks(); if (state.on) ambience(dt); roomSound(); updateTurn(dt); runMachinery(dt); updateExhibit(dt); updateParticles(dt); for (const g of glow) g.mat.emissiveIntensity = lerp(g.mat.emissiveIntensity, !turn.on && EX[turn.i + g.s] ? 1.6 + .5 * Math.sin(T * 3) : 0, Math.min(1, dt * 6));
   // warm and bright in the depot, hushed in the showroom; the stage lamps sink while the floor turns
-  mood = lerp(mood, smooth(-28, -22, P.pos.x), 1 - Math.exp(-dt * 4)); scene.environmentIntensity = lerp(.6, .5, mood); hemi.intensity = lerp(.65, .5, mood); const e2 = turn.on ? smooth(.3, .7, turn.t) : 0, nx = EX[turn.to], dim = turn.on ? 1 - .25 * Math.sin(PI * turn.t) : 1 + .45 * Math.sin(PI * turn.cue), x = EX[turn.i], s0 = x.seat, s1 = nx.seat, lx = lerp(s0[0], s1[0], e2), lz = lerp(s0[1], s1[1], e2); const f = q => q.key * (q.i > 2 ? .8 : .33); key.intensity = lerp(x.key, nx.key, e2) * dim; lamp.intensity = lerp(x.lamp, nx.lamp, e2) * dim; lamp.position.set(lx - 1.3, 5.6, lz); lamp.target.position.set(lx, .9, lz); fill.intensity = lerp(f(x), f(nx), e2) * dim;
+  mood = lerp(mood, smooth(-28, -22, P.pos.x), 1 - Math.exp(-dt * 4)); scene.environmentIntensity = lerp(.6, .5, mood); hemi.intensity = lerp(.65, .5, mood); const e2 = turn.on ? smooth(.3, .7, turn.t) : 0, nx = EX[turn.to], dim = turn.on ? 1 - .4 * Math.sin(PI * turn.t) : 1 + .45 * Math.sin(PI * turn.cue), x = EX[turn.i], s0 = x.seat, s1 = nx.seat, lx = lerp(s0[0], s1[0], e2), lz = lerp(s0[1], s1[1], e2); const f = q => q.key * (q.i > 2 ? .8 : .33); key.intensity = lerp(x.key, nx.key, e2) * dim; lamp.intensity = lerp(x.lamp, nx.lamp, e2) * dim; lamp.position.set(lx - 1.3, 5.6, lz); lamp.target.position.set(lx, .9, lz); fill.intensity = lerp(f(x), f(nx), e2) * dim;
   const look = -Math.sin(P.yaw) * Math.cos(P.pitch); depot.visible = !(P.pos.x > -21.5 && look > .85); stage.visible = showroom.visible = P.pos.x > ST.X1 || P.pos.z < 15; // draw only the rooms that can be seen
 }
 function loop(now) {

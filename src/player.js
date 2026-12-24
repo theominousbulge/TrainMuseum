@@ -31,8 +31,8 @@ let toastT; function toast(s) { $('toast').textContent = s; $('toast').classList
 let cardPos = null; function showCard(t, sub, text) { $('card').innerHTML = `<h2>${t}</h2><em>${sub}</em><p>${text}</p>`; $('card').classList.add('show'); cardPos = P.pos.clone(); }
 
 // ---------- player (same feel as the first museum) ----------
-const P = { pos: V3(-1.5, 0, 36), vel: V3(), yaw: .38, pitch: .02, ground: true, bob: 0, eye: 1.65, stepAcc: 0, eyeLag: 0 };
-const keys = {}, RAD = .3; let dragging = false, target = null;
+const P = { pos: V3(-1.5, 0, 36), vel: V3(), yaw: .38, pitch: .02, ground: true, bob: 0, eye: 1.65, stepAcc: 0, eyeLag: 0, shake: 0 };
+const keys = {}, RAD = .3; let dragging = false, target = null, underfoot = () => 'stone'; // underfoot: what the visitor is standing on, for the sound of the steps
 // Is (x, z) within a solid, widened by p? One with r stands turned by that angle about (cx, cz).
 function within(s, x, z, p) { if (s.r !== undefined) { const a = x - s.cx, c = z - s.cz; x = Math.cos(s.r) * a - Math.sin(s.r) * c; z = Math.sin(s.r) * a + Math.cos(s.r) * c; } return x > s.x0 - p && x < s.x1 + p && z > s.z0 - p && z < s.z1 + p; }
 function supportAt(x, z, feet) { let h = 0; for (const s of solids) if (within(s, x, z, .1)) { const t = s.top(); if (t <= feet + .5 && t > h) h = t; } return h; }
@@ -48,10 +48,10 @@ function movePlayer(dt) {
     if (!blocked(P.pos.x + dx, P.pos.z, P.pos.y)) P.pos.x += dx; else P.vel.x = 0; if (!blocked(P.pos.x, P.pos.z + dz, P.pos.y)) P.pos.z += dz; else P.vel.z = 0;
     if (P.ground) { const h = supportAt(P.pos.x, P.pos.z, P.pos.y); if (h < P.pos.y - .5) P.ground = false; else { P.eyeLag += P.pos.y - h; P.pos.y = h; } }
   }
-  if (!P.ground) { P.vel.y -= 12 * dt; P.pos.y += P.vel.y * dt; const h = supportAt(P.pos.x, P.pos.z, P.pos.y); if (P.vel.y <= 0 && P.pos.y <= h) { P.pos.y = h; P.ground = true; P.vel.y = 0; Snd.step(false); } }
-  P.eyeLag *= Math.exp(-dt * 14); const v = Math.hypot(P.vel.x, P.vel.z); if (P.ground && v > .5) { P.bob += v * dt; P.stepAcc += v * dt; if (P.stepAcc > (run ? 2.3 : 1.65)) { P.stepAcc = 0; Snd.step(false); } }
+  if (!P.ground) { P.vel.y -= 12 * dt; P.pos.y += P.vel.y * dt; const h = supportAt(P.pos.x, P.pos.z, P.pos.y); if (P.vel.y <= 0 && P.pos.y <= h) { P.pos.y = h; P.ground = true; P.vel.y = 0; Snd.step(underfoot()); } }
+  P.eyeLag *= Math.exp(-dt * 14); const v = Math.hypot(P.vel.x, P.vel.z); if (P.ground && v > .5) { P.bob += v * dt; P.stepAcc += v * dt; if (P.stepAcc > (run ? 2.3 : 1.65)) { P.stepAcc = 0; Snd.step(underfoot()); } }
 }
-function placeCamera() { camera.position.set(P.pos.x, P.pos.y + P.eye + P.eyeLag + Math.sin(P.bob * 3.8) * .025, P.pos.z); camera.rotation.set(P.pitch, P.yaw, 0); }
+function placeCamera() { camera.position.set(P.pos.x, P.pos.y + P.eye + P.eyeLag + Math.sin(P.bob * 3.8) * .025 + P.shake * Math.sin(performance.now() * .071), P.pos.z); camera.rotation.set(P.pitch, P.yaw, 0); }
 function pickTarget() {
   const d = camera.getWorldDirection(V3()), v = V3(); let best = null, bs = 0;
   for (const o of interact) { if (o.when && !o.when()) continue; v.copy(o.pos).sub(camera.position); const l = v.length(); if (l > o.r) continue; const a = v.dot(d) / l; if (a < (o.min || .84)) continue; if (a > bs) { bs = a; best = o; } }

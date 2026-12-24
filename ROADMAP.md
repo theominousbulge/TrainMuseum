@@ -1,6 +1,6 @@
 # The Grand Turntable: roadmap
 
-Updated 23 December 2026. The engines and miniatures are finished. What is left is the museum around them, listed under [Museum improvements](#museum-improvements). Open `index.html` to play.
+Updated 24 December 2026. The engines and miniatures are finished. What is left is the museum around them, listed under [Museum improvements](#museum-improvements). Open `index.html` to play.
 
 ## Ground rules
 
@@ -22,6 +22,7 @@ Updated 23 December 2026. The engines and miniatures are finished. What is left 
 | `src/hills.js` | The Berkshires and Sherman Hill miniatures, built from one pattern |
 | `src/scenery.js` | The shared scenery kit: trees, rocks, grass, houses, animals |
 | `src/tunnels.js` | Tunnel hills and stone arches for the miniatures |
+| `src/clockwork.js` | The gears, warning lamps and steam cylinders on the rear wall |
 | `src/plaque.js`, `src/player.js`, `src/shadows.js` | Plaques; walking and the frame cap; shadows on the miniatures |
 
 ## Done
@@ -36,6 +37,8 @@ Updated 23 December 2026. The engines and miniatures are finished. What is left 
 - Depot travellers who talk, posters, sunbeams, quiet station sounds.
 - A lamp swell at each reveal.
 - Picture quality can now climb back up once after dropping.
+- Working gears above the engines on the rear wall. They turn hard with the floor and gently while a miniature runs, with warning lamps, puffing cylinders, mist along the floor's edge and a slight tremor.
+- Footsteps that suit stone, carpet and boards. The depot echoes, the auction room is hushed, and station sounds reach it muffled.
 - Old hall and unused trains removed. They are still in git under the tag `original-hall`.
 
 ## Museum improvements
@@ -45,18 +48,16 @@ Everything here is about the building, the people and the visit. The engines and
 ### 1. The auction room (the barest room)
 
 - [ ] ★ **Fill the walls (M).** Tall green wallpaper with nothing on it. Add framed oil paintings, gilt mirrors, wood panelling and picture lights.
-- [ ] ★ **A proper auction (M).** An auctioneer at the desk, bidders with paddles, a murmur, a "Sold!" when you bang the gavel. The desk is a plain box today.
 - [ ] **A ceiling worth looking up at (S).** The dome is black glass. Give it stars, a painted ring or a chandelier.
 - [ ] **Richer carpet (S).** One flat red circle. Give it a woven border and a central medallion.
 - [ ] **A timeline round the wall (M).** 1829 to 1959 in brass, with the engine on show lit up.
 
 ### 2. The turntable moment
 
-- [ ] ★ **Make it feel mechanical (M).** Rumble underfoot, gears, warning lamps, a wisp of steam at the edge while the floor turns.
 - [ ] **Lights with intent (S).** House lamps dim, a spotlight finds the arriving engine, then the room warms again.
 - [ ] **A better control desk (S).** Brass gauges, a big lever and labelled buttons in place of the plain box.
 
-### 3. The people
+### 3. The people (fine for now)
 
 - [ ] ★ **Finish the figures (M).** They have no faces and there are gaps at the shoulders. Keep them simple and charming: eyes, a moustache here and there, joined arms, varied coats and hats.
 - [ ] ★ **Let them move (M).** Turning heads, shifting weight, checking a watch, a few strolling between the stalls. Nobody moves today.
@@ -73,29 +74,24 @@ Everything here is about the building, the people and the visit. The engines and
 
 ### 5. Things to do
 
-- [ ] ★ **An ending (M).** The game says your train is late, and it never comes. After the last engine, have it called over the loudspeaker, with a closing scene.
-- [ ] **A ticket that matters (M).** Buy it at the window and have it punched at each engine. Five punches bring the ending.
+- [ ] **A ticket that matters (M).** Buy it at the window and have it punched at each engine.
 - [ ] **A newspaper to read (S).** A front page for each engine's year.
 - [ ] **Telephones with callers (S).** A different short voice or message on each line.
 - [ ] **Photo mode (S).** Hide the pointer and prompts, and save a picture.
 
 ### 6. Sound
 
-- [ ] ★ **Room sound (S).** An echoing hall in the depot, a hush in the auction room, and footsteps that change on carpet.
 - [ ] **Music (S).** A quiet gramophone or piano in one corner, louder as you approach.
 - [ ] **More announcements (M).** Named trains, and one about yours.
 
 ### 7. Comfort and running well
 
-- [ ] ★ **Test on the laptop (S).** Everything so far was measured on one fast desktop PC.
 - [ ] **A settings menu (M).** Volume, mouse speed, picture quality, and a frame limit of 60, 90 or none.
 - [ ] **Easier to read and use (M).** Larger plaque text, captions for announcements, less camera sway, a controller.
 - [ ] **Remember the visit (S).** Settings and engines already seen survive closing the page.
 
-### Suggested order
+### Decided against
 
-1. Laptop test and room sound: quick, and they affect everything else.
-2. Fill the auction room walls.
-3. Finish the figures, then let them move.
-4. Turntable rumble and lights.
-5. The late train as an ending, with the ticket.
+- A staged auction with an auctioneer and bidders.
+- The late train as an ending.
+- Tuning for the laptop. The desktop PC is the benchmark.

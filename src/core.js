@@ -228,14 +228,27 @@ const Snd = {
     // a big brick hall echo
     const len = c.sampleRate * 2.6 | 0, ir = c.createBuffer(2, len, c.sampleRate);
     for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
-    const conv = c.createConvolver(); conv.buffer = ir; const wet = c.createGain(); wet.gain.value = .35;
+    const conv = c.createConvolver(); conv.buffer = ir; const wet = this.wet = c.createGain(); wet.gain.value = .35;
     this.out.connect(conv); conv.connect(wet); wet.connect(comp);
+    // a second, short and muffled echo for the auction room, where cloth and carpet swallow the sound
+    const sl = c.sampleRate * .32 | 0, si = c.createBuffer(2, sl, c.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = si.getChannelData(ch); let y = 0; for (let i = 0; i < sl; i++) d[i] = (y += ((Math.random() * 2 - 1) - y) * .22) * 2.2 * Math.pow(1 - i / sl, 2.6); }
+    const near = c.createConvolver(); near.buffer = si; const snug = this.snug = c.createGain(); snug.gain.value = 0; this.out.connect(near); near.connect(snug); snug.connect(comp);
+    // station sounds pass through this, so that they arrive dull and distant from the next room
+    this.far = c.createBiquadFilter(); this.far.type = 'lowpass'; this.far.frequency.value = 9000; this.far.connect(this.out);
     this.noise = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
     const n = this.noise.getChannelData(0); for (let i = 0; i < n.length; i++) n[i] = Math.random() * 2 - 1;
+    // the air of a big hall: a low, barely heard breath
+    const s = c.createBufferSource(), lp = c.createBiquadFilter(), air = this.air = c.createGain(); s.buffer = this.noise; s.loop = true; s.playbackRate.value = .37; lp.type = 'lowpass'; lp.frequency.value = 210; air.gain.value = 0; s.connect(lp); lp.connect(air); air.connect(comp); s.start(); this.place = null;
   },
+  // hush: 0 in the echoing depot, 1 in the auction room. live: false while the menu is open.
+  room(hush, live) {
+    if (!this.ctx || this.place !== null && Math.abs(hush - this.place) < .01 && live === this.live) return; this.place = hush; this.live = live;
+    for (const [p, v] of [[this.wet.gain, lerp(.55, .1, hush)], [this.snug.gain, .5 * hush], [this.far.frequency, lerp(9000, 700, hush)], [this.air.gain, live ? lerp(.022, .006, hush) : 0]]) p.setTargetAtTime(v, this.ctx.currentTime, .12);
+  },
+  distant(play) { this.bus = this.far; play(); this.bus = null; }, // whatever this plays comes from the depot
   env(vol, a, hold, r, t) {
     const g = this.ctx.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + a);
-    g.gain.setValueAtTime(vol, t + a + hold); g.gain.exponentialRampToValueAtTime(.0001, t + a + hold + r); g.connect(this.out); return g;
+    g.gain.setValueAtTime(vol, t + a + hold); g.gain.exponentialRampToValueAtTime(.0001, t + a + hold + r); g.connect(this.bus || this.out); return g;
   },
   tone(f, { type = 'sine', vol = .2, a = .005, hold = 0, r = .3, delay = 0, lp = 0, bend = 1 } = {}) {
     if (!this.ctx) return; const c = this.ctx, t = c.currentTime + delay, o = c.createOscillator(), g = this.env(vol, a, hold, r, t);
@@ -248,7 +261,12 @@ const Snd = {
     s.buffer = this.noise; s.loop = true; b.type = type; b.frequency.value = f; b.Q.value = q; s.connect(b); b.connect(this.env(vol, a, hold, r, t));
     s.start(t, Math.random()); s.stop(t + a + hold + r + .05);
   },
-  step(metal) { this.hiss({ f: metal ? 900 : 260, q: 1.2, vol: metal ? .1 : .16, r: .09 }); if (metal) this.tone(190 + Math.random() * 40, { vol: .03, r: .15, type: 'triangle' }); },
+  step(on = 'stone') {
+    const v = .85 + Math.random() * .3, p = .92 + Math.random() * .16;
+    if (on === 'carpet') { this.hiss({ f: 150 * p, q: .7, vol: .3 * v, a: .022, r: .12 }); return; } // a soft pad, no heel
+    if (on === 'wood') { this.tone(112 * p, { type: 'triangle', vol: .075 * v, r: .1 }); this.hiss({ f: 430 * p, q: 1.4, vol: .12 * v, r: .06 }); return; } // hollow boards
+    this.hiss({ f: 270 * p, q: 1.2, vol: .34 * v, r: .08 }); this.hiss({ f: 2300 * p, q: 1.6, vol: .17 * v, r: .028 }); this.hiss({ f: 1500 * p, q: 1.4, vol: .08 * v, r: .03, delay: .07 }); // heel, then toe
+  },
   pickup() { [660, 880, 1320, 1760].forEach((f, i) => this.tone(f, { vol: .13, r: .6, delay: i * .08 })); },
   clink(i) { this.tone(700 + i * 120, { vol: .16, r: .5, type: 'triangle' }); this.hiss({ f: 3500, q: 3, vol: .14, r: .08 }); },
   bell() { [620, 1240, 1705, 2520].forEach((f, i) => this.tone(f, { vol: .2 / (i + 1), r: 1.6 - i * .25 })); },

@@ -34,9 +34,10 @@
 })();
 let ambientIn = 3; // seconds to the next small sound
 function ambience(dt) {
-  if ((ambientIn -= dt) > 0) return; ambientIn = 5 + Math.random() * 8; const near = P.pos.x < ST.X1 ? 1 : .35, k = Math.random();
+  if ((ambientIn -= dt) > 0) return; ambientIn = 5 + Math.random() * 8; const near = P.pos.x < ST.X1 ? 1 : .35, k = Math.random(); Snd.distant(() => {
   if (k < .5) for (let i = 0; i < 9; i++) Snd.crowd.voice(150 + Math.random() * 170, Math.random() * 2, .05 + Math.random() * .1, .012 * near, .9 + Math.random() * .2);
   else if (k < .7) for (let i = 0; i < 6; i++) Snd.hiss({ f: 420, q: 1.4, vol: .035 * near, r: .06, delay: i * .52 });
   else if (k < .86) [311, 370, 466].forEach(f => Snd.tone(f, { type: 'triangle', vol: .012 * near, a: .15, hold: 1.4, r: .9, bend: .9, lp: 900 }));
   else [784, 659, 523].forEach((f, i) => Snd.tone(f, { vol: .03 * near, r: 1.1, delay: i * .45 }));
+  });
 }
