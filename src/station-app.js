@@ -175,7 +175,9 @@ function loop(now) {
 }
 { // photograph the depot for reflections, then draw everything once so that nothing stutters later
   if (LITE && !LITE.coat) scene.traverse(o => { for (const m of [o.material].flat()) if (m && m.clearcoat) { m.clearcoat = 0; m.specularIntensity = Math.max(.6, m.specularIntensity); m.roughness *= .8; } }); // no varnish on phones: it doubles the work of every lamp
+  if (LITE) slimShapes(scene);
   resize(); renderer.shadowMap.autoUpdate = true; const pm = new THREE.PMREMGenerator(renderer); floorMesh.visible = pMesh.visible = stage.visible = false; scene.environment = pm.fromScene(scene, 0, .1, 300, { position: V3(ST.XC, 3, 10) }).texture; floorMesh.visible = pMesh.visible = stage.visible = true;
   for (const e of EX) watchShadows(lamp, e.table); scene.traverse(o => { if (o.isLight && o.castShadow) o.shadow.needsUpdate = true; }); const culled = []; scene.traverse(o => { if (o.frustumCulled && (o.isMesh || o.isPoints)) { culled.push(o); o.frustumCulled = false; } }); placeCamera(); renderFrame(); for (const o of culled) o.frustumCulled = true;
+  if (LITE) { slimPictures(scene); loadingMark(false); }
   show(0); board(EX[0].year, EX[0].name, 0); $('go').disabled = false; $('go').textContent = 'Enter the depot'; last = performance.now(); requestAnimationFrame(loop);
 }

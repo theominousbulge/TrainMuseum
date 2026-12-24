@@ -56,7 +56,6 @@ if (PHONE) (() => {
     const mark = () => { for (const [b, v] of all) b.setAttribute('aria-pressed', SET[key] === v); }; mark(); r.setAttribute('role', 'group'); r.setAttribute('aria-label', name); const t = document.createElement('span'); t.textContent = name; box.append(t, r);
   };
   row('Picture', 'picture', [['Low', 'low'], ['Medium', 'medium'], ['High', 'high']], () => { $('go').disabled = true; $('go').textContent = 'Lighting the lamps…'; setTimeout(() => location.reload(), 60); });
-  row('Frame limit', 'fps', [['30', 30], ['60', 60]], v => { FRAME = 1000 / v; GFX.scale = 1; resize(); });
   row('Look speed', 'look', [['Slow', .65], ['Normal', 1], ['Fast', 1.5]]);
   row('Speed counter', 'meter', [['Off', false], ['On', true]]);
   { const n = document.createElement('small'); n.textContent = 'Changing the picture loads the museum again.'; box.append(n); }

@@ -111,7 +111,8 @@ Everything here is about the building, the people and the visit. The engines and
 
 ### 7. Comfort and running well
 
-- [x] **Phones and tablets.** Landscape, with a stick for the left thumb, looking with the right and a button in the middle. Picture Low, Medium or High, a frame limit of 30 or 60, look speed and a speed counter. Add `?phone=1` to the address to see it on a computer. **Next:** test on a Pixel 9 Pro and adjust the settings.
+- [x] **Phones and tablets.** Landscape, with a stick for the left thumb, looking with the right and a button in the middle. Picture Low, Medium or High, look speed and a speed counter. Locked at 30 fps. Add `?phone=1` to the address to see it on a computer. Works well on a Pixel 9 Pro.
+- [ ] **iPhones: waiting for a test.** The first version crashed one with "A problem repeatedly occurred", which means too much memory. Phones now share corners between triangles and throw away the spare copies of shapes and pictures (`slimShapes` and `slimPictures` in `src/core.js`): shapes in ordinary memory went from 404 MB to 24, and on the graphics chip from 404 to 183. iPhones start on Low, and a phone that dies while loading goes to Low by itself. If one still crashes, the next step is to load one engine at a time.
 - [ ] **A settings menu for computers (M).** Volume, mouse speed, picture quality, and a frame limit of 60, 90 or none.
 - [ ] **Easier to read and use (M).** Larger plaque text, captions for announcements, less camera sway, a controller.
 - [ ] **Remember the visit (S).** Settings and engines already seen survive closing the page.

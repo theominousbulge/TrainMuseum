@@ -10,6 +10,7 @@ const FONT = '"Gill Sans MT","Gill Sans","Trebuchet MS",sans-serif';
 
 // ---------- textures ----------
 // Phones have far less picture memory: paint at full size as always, then keep a smaller copy. Nothing under 512 across is touched.
+const painted = [];
 function shrunk(c) {
   const big = Math.max(c.width, c.height), k = Math.max(LITE.tex, 512 / big); if (k >= 1) return c;
   const s = document.createElement('canvas'), g = s.getContext('2d'); s.width = Math.max(1, Math.round(c.width * k)); s.height = Math.max(1, Math.round(c.height * k)); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, s.width, s.height); c.width = c.height = 1; return s;
@@ -17,7 +18,7 @@ function shrunk(c) {
 function canvasTex(w, h, draw, repeat, srgb = true) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   draw(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(LITE ? shrunk(c) : c);
+  const t = new THREE.CanvasTexture(LITE ? shrunk(c) : c); if (LITE) painted.push(t);
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = LITE ? LITE.sharp : 8;
   if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]); }
@@ -77,7 +78,7 @@ const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Eule
 class Builder {
   constructor() { this.parts = new Map(); }
   addM(geo, mat, matrix) {
-    const g = geo.index ? geo.toNonIndexed() : geo.clone();
+    const g = geo.index && !LITE ? geo.toNonIndexed() : geo.clone(); // phones keep corners shared, which takes a fraction of the room
     g.applyMatrix4(matrix);
     if (!this.parts.has(mat)) this.parts.set(mat, []);
     this.parts.get(mat).push(g);
@@ -108,11 +109,32 @@ class Builder {
         for (const g of list) { arr.set(g.attributes[name].array, o); o += g.attributes[name].array.length; }
         out.setAttribute(name, new THREE.BufferAttribute(arr, size));
       }
+      if (LITE) {
+        const ix = new (n < 65536 ? Uint16Array : Uint32Array)(list.reduce((s, g) => s + (g.index || g.attributes.position).count, 0)); let o = 0, first = 0;
+        for (const g of list) { const k = g.attributes.position.count, q = g.index && g.index.array; if (q) for (let i = 0; i < q.length; i++) ix[o++] = q[i] + first; else for (let i = 0; i < k; i++) ix[o++] = i + first; first += k; }
+        out.setIndex(new THREE.BufferAttribute(ix, 1)); out.userData.finished = true;
+      }
       const mesh = new THREE.Mesh(out, mat); mesh.castShadow = cast; mesh.receiveShadow = receive;
       group.add(mesh);
     }
+    if (LITE) this.parts = new Map(); // the pieces are not needed again
     return group;
   }
+}
+
+// Phones only. Once the graphics chip has its own copy of a shape or a picture, the one in ordinary memory is thrown away.
+function slimShapes(root) {
+  const done = new Set(), drop = function () { this.array = new this.array.constructor(0); };
+  root.traverse(o => {
+    const g = o.geometry; if (!g || !g.userData.finished || done.has(g)) return; done.add(g); g.computeBoundingSphere();
+    const n = g.attributes.normal.array, k = n.length / 3, s = new Int16Array(k * 4); for (let i = 0; i < k; i++) for (let j = 0; j < 3; j++) s[i * 4 + j] = Math.round(clamp(n[i * 3 + j], -1, 1) * 32767);
+    g.setAttribute('normal', new THREE.BufferAttribute(s, 4, true)); for (const a of [...Object.values(g.attributes), g.index]) a.onUpload(drop);
+  });
+}
+function slimPictures(root) {
+  const users = new Map(); root.traverse(o => { for (const m of [o.material].flat()) if (m) for (const k in m) { const t = m[k]; if (t && t.isTexture) { if (!users.has(t.source)) users.set(t.source, new Set()); users.get(t.source).add(t); } } });
+  for (const t of painted) { const all = users.get(t.source); if (all && [...all].every(q => renderer.properties.get(q).__version === q.version)) t.image.width = t.image.height = 1; } // only pictures that have been drawn everywhere they are used
+  painted.length = 0;
 }
 
 // ---------- renderer, planar floor reflection, bloom ----------
