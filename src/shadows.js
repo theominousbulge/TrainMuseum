@@ -3,9 +3,9 @@
 // So the shadows of everything standing still are drawn once and kept. Each frame starts from a copy of that picture
 // and adds the moving things on top.
 const watchShadows = (() => {
-  const smap = renderer.shadowMap, draw = smap.render, clear = renderer.clear, SM = GFX.shadowCache = { on: true, full: 0, partial: 0 };
+  const smap = renderer.shadowMap, draw = smap.render, clear = renderer.clear, SM = GFX.shadowCache = { on: true, full: 0, partial: 0 }, tiny = new Set(); // tiny: every train and person on any table
   const watch = (light, table) => {
-    const movers = []; for (const root of table.movers) root.traverse(o => { if (o.isMesh && o.castShadow) movers.push(o); });
+    const movers = []; for (const root of table.movers) root.traverse(o => { if (o.isMesh && o.castShadow) { movers.push(o); tiny.add(o); } });
     const stage = new THREE.Object3D(); stage.children = movers; // a list for the shadow pass to walk; the meshes keep their real parents
     const old = light.userData.cache; if (old && old.still) old.still.stale = true; light.userData.cache = { movers, stage, group: table.group, still: old ? old.still : null, moved: false }; // one lamp can be handed from table to table
   };
@@ -27,7 +27,9 @@ const watchShadows = (() => {
       renderer.clear = () => { }; // keep the copied picture instead of wiping it
       try { sh.needsUpdate = true; draw.call(smap, [l], c.stage, cam); } finally { renderer.clear = clear; } SM.partial++;
     }
-    draw.call(smap, rest, root, cam);
+    // only a table's own lamp shows the shadows of its trains and people; the big lamps are redrawn too rarely and would leave them behind
+    const own = rest.filter(l => l.userData.cache), big = rest.filter(l => !l.userData.cache);
+    if (own.length) draw.call(smap, own, root, cam); if (big.length) { for (const m of tiny) m.castShadow = false; draw.call(smap, big, root, cam); for (const m of tiny) m.castShadow = true; }
   };
   return watch;
 })();

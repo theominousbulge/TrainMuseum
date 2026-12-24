@@ -162,7 +162,9 @@ function update(dt) {
   tickClocks(); if (state.on) { ambience(dt); gallery.tick(); } roomSound(); updateTurn(dt); runMachinery(dt); updateExhibit(dt); updateParticles(dt); for (const g of glow) g.mat.emissiveIntensity = lerp(g.mat.emissiveIntensity, !turn.on && EX[turn.i + g.s] ? 1.6 + .5 * Math.sin(T * 3) : 0, Math.min(1, dt * 6));
   // warm and bright in the depot, hushed in the showroom; the stage lamps sink while the floor turns
   mood = lerp(mood, smooth(-28, -22, P.pos.x), 1 - Math.exp(-dt * 4)); scene.environmentIntensity = lerp(.6, .5, mood); hemi.intensity = lerp(.65, .5, mood); const e2 = turn.on ? smooth(.3, .7, turn.t) : 0, nx = EX[turn.to], dim = turn.on ? 1 - .4 * Math.sin(PI * turn.t) : 1 + .45 * Math.sin(PI * turn.cue), x = EX[turn.i], s0 = x.seat, s1 = nx.seat, lx = lerp(s0[0], s1[0], e2), lz = lerp(s0[1], s1[1], e2); const f = q => q.key * (q.i > 2 ? .8 : .33); key.intensity = lerp(x.key, nx.key, e2) * dim; lamp.intensity = lerp(x.lamp, nx.lamp, e2) * dim; lamp.position.set(lx - 1.3, 5.6, lz); lamp.target.position.set(lx, .9, lz); fill.intensity = lerp(f(x), f(nx), e2) * dim;
-  const look = -Math.sin(P.yaw) * Math.cos(P.pitch); depot.visible = !(P.pos.x > -21.5 && look > .85); stage.visible = showroom.visible = P.pos.x > ST.X1 || P.pos.z < 15; // draw only the rooms that can be seen
+  const look = -Math.sin(P.yaw) * Math.cos(P.pitch); depot.visible = !(P.pos.x > -21.5 && look > .85); const seen = P.pos.x > ST.X1 || P.pos.z < 15; // draw only the rooms that can be seen
+  if (seen && !stage.visible) key.shadow.needsUpdate = lamp.shadow.needsUpdate = true; // shadows drawn while the room was hidden are empty
+  stage.visible = showroom.visible = seen;
 }
 function loop(now) {
   requestAnimationFrame(loop); if (!frameDue(now)) return; const real = (now - last) / 1000; last = now; update(clamp(real, 0, .05)); pMat.uniforms.h.value = renderer.domElement.height / (2 * Math.tan(camera.fov * PI / 360)); renderFrame();
