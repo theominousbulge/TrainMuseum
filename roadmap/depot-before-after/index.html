@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>The depot, before and after</title>
+<style>body{margin:0;padding:32px;background:#1b1512;color:#f3e6c8;font:18px/1.5 Georgia,serif}h1{margin:0 0 4px}h2{margin:44px 0 4px;color:#e0b45c}p{margin:0 0 12px;max-width:70ch}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}figure{margin:0}img{width:100%;border-radius:6px;display:block}figcaption{font-size:15px;opacity:.75;padding-top:4px}@media(max-width:900px){.two{grid-template-columns:1fr}}</style></head><body>
+<h1>The depot, before and after</h1><p>24 December 2026. Before is on the left, after is on the right.</p>
+<script>
+const views = [
+  ['opening', 'The opening view', 'Brass rails lead from the street doors to the turn. New: banners for each engine, pigeons, luggage, a coffee cart, a chalk sign and a sleeping cat.'],
+  ['doors', 'The wall by the street doors', 'A painted railway map with moving lights, a gilded sunrise above it, etched glass in the doors, a notice board and a weighing machine.'],
+  ['endwall', 'The far wall', 'The departures board now shows which engine is on the turntable. New framed posters, trunks and mail sacks. The rails curve towards the engines.'],
+  ['windows', 'The windows', 'New iron window frames, and a town at dusk outside with an elevated train that passes. The after picture is taken a step to one side.'],
+  ['stalls', 'Tickets and newspapers', 'Both stalls rebuilt in panelled wood, with new palms and a loaded porter\'s trolley.'],
+  ['bench', 'The benches', 'Slatted wood on curled iron.'],
+  ['desk', 'The information desk', 'A round panelled desk with lamps, papers, a bell and a brass foot rail.'],
+  ['booths', 'The telephone booths', 'Proper booths with doors, stools and a light inside.'],
+];
+for (const [f, t, d] of views) document.write(`<h2>${t}</h2><p>${d}</p><div class="two"><figure><img src="${f}-before.jpg" alt="${t}, before"><figcaption>Before</figcaption></figure><figure><img src="${f}-after.jpg" alt="${t}, after"><figcaption>After</figcaption></figure></div>`);
+document.write('<h2>Close up</h2><p>Taken just before the last window tidy-up.</p><div class="two"><figure><img src="cart-close-up.jpg" alt="Coffee cart"></figure><figure><img src="view-close-up.jpg" alt="View from the window"></figure></div>');
+</script></body></html>

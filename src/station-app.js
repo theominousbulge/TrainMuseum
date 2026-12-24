@@ -97,13 +97,13 @@ const DESK = -9.6, glow = [-1, 1].map(s => {
   const a = new THREE.Mesh(new THREE.CircleGeometry(.075, 3), std(0xfff0c8, .5, 0, { emissive: 0xffe0a0, emissiveIntensity: .5 })); a.position.set(DESK - .072, 1.114, s * .3); a.quaternion.setFromEuler(new THREE.Euler(0, 0, .3)).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-PI / 2, 0, s > 0 ? -PI / 2 : PI / 2))); scene.add(a);
   interact.push({ pos: V3(DESK - .06, 1.1, s * .3), r: 2.3, min: .9, label: () => turn.on ? 'The floor is turning' : !EX[turn.i + s] ? (s < 0 ? 'This is where the story starts' : 'This is where the story ends') : s < 0 ? `Back to ${EX[turn.i - 1].year}` : `On to ${EX[turn.i + 1].year}`, act: () => go(s) }); return { s, mat, m };
 });
-{ const b = new Builder(); b.box(K.oak, .5, .96, 1.3, DESK, .48, 0); b.box(K.marble, .62, .07, 1.44, DESK, 1.0, 0, 0, 0, .3); b.box(K.gold, .02, .55, .95, DESK - .26, .5, 0); b.box(K.oak, .03, .45, .85, DESK - .265, .5, 0); stage.add(b.build()); solid(DESK - .3, DESK + .3, -.72, .72, 1.2); }
+solid(DESK - .34, DESK + .36, -.78, .78, 1.2); // the desk itself, with its gauges and lever, is built in salon.js
 
 // ---------- turning ----------
 // Only ever one step: there is no way to name an engine further along, and the ends do not join up.
 const onDisc = () => Math.hypot(P.pos.x - ST.CX, P.pos.z) > ST.IN - .35 && P.pos.x > ST.CX;
 function go(d) {
-  if (turn.on) return; if (!EX[turn.i + d]) { Snd.clink(0); clockwork.kick(d); toast(d < 0 ? 'Rocket is the first. There is nothing before her' : 'Big Boy is the last. After her came the diesels'); return; }
+  if (turn.on) return; if (!EX[turn.i + d]) { Snd.clink(0); clockwork.kick(d); toast(d < 0 ? 'Rocket is the first. There is nothing before her' : 'Big Boy is the last. After her came the diesels'); if (d > 0) spectacle.finale(); return; }
   if (onDisc()) { toast('Please step back into the auction room first'); return; }
   Object.assign(turn, { to: turn.i + d, dir: d, t: 0, on: true, was: 0 }); for (const e of EX) e.s.notch = 0; Snd.clink(2); standClear(d); Snd.hiss({ f: 130, q: .8, vol: .5, a: 1.2, hold: turn.SECS - 3, r: 1.6 }); Snd.hiss({ f: 420, q: 3, vol: .06, a: 1, hold: turn.SECS - 3, r: 1.4 }); board('', 'PLEASE STAND CLEAR', -1);
 }
@@ -142,7 +142,7 @@ function runMachinery(dt) {
 
 // ---------- how the rooms sound ----------
 // Stone floors ring and echo in the depot; the auction room is hushed, with carpet in the middle and hollow boards on the turning floor.
-underfoot = () => { const { x, y, z } = P.pos, dx = x - ST.CX, r = Math.hypot(dx, z); return y > .3 || dx > 0 && r > ST.IN ? 'wood' : r < 5 || x > ST.ROOM && x < -17.4 && Math.abs(z) < 1.5 ? 'carpet' : 'stone'; };
+underfoot = () => { const { x, y, z } = P.pos, dx = x - ST.CX, r = Math.hypot(dx, z); return y > .3 || dx > 0 && r > ST.IN ? 'wood' : r < 5 || x > ST.X1 + .15 && x < -17.4 && Math.abs(z) < 1.4 ? 'carpet' : 'stone'; };
 const roomSound = () => Snd.room(smooth(ST.X1 + 1.5, ST.ROOM + 1.5, P.pos.x), state.on);
 
 // ---------- opening view, and the loop ----------
@@ -159,9 +159,9 @@ function updateExhibit(dt) {
 }
 function update(dt) {
   T += dt; if (state.on) { movePlayer(dt); placeCamera(); pickTarget(); if (cardPos && cardPos.distanceTo(P.pos) > 2.2) { $('card').classList.remove('show'); cardPos = null; } } else if (!state.t0 && TOUR.update()) begin();
-  tickClocks(); if (state.on) { ambience(dt); gallery.tick(); } roomSound(); updateTurn(dt); runMachinery(dt); updateExhibit(dt); updateParticles(dt); for (const g of glow) g.mat.emissiveIntensity = lerp(g.mat.emissiveIntensity, !turn.on && EX[turn.i + g.s] ? 1.6 + .5 * Math.sin(T * 3) : 0, Math.min(1, dt * 6));
+  tickClocks(); if (state.on) { ambience(dt); gallery.tick(); } roomSound(); updateTurn(dt); runMachinery(dt); salon.update(dt); updateExhibit(dt); updateParticles(dt); for (const g of glow) g.mat.emissiveIntensity = lerp(g.mat.emissiveIntensity, !turn.on && EX[turn.i + g.s] ? 1.6 + .5 * Math.sin(T * 3) : 0, Math.min(1, dt * 6));
   // warm and bright in the depot, hushed in the showroom; the stage lamps sink while the floor turns
-  mood = lerp(mood, smooth(-28, -22, P.pos.x), 1 - Math.exp(-dt * 4)); scene.environmentIntensity = lerp(.6, .5, mood); hemi.intensity = lerp(.65, .5, mood); const e2 = turn.on ? smooth(.3, .7, turn.t) : 0, nx = EX[turn.to], dim = turn.on ? 1 - .4 * Math.sin(PI * turn.t) : 1 + .45 * Math.sin(PI * turn.cue), x = EX[turn.i], s0 = x.seat, s1 = nx.seat, lx = lerp(s0[0], s1[0], e2), lz = lerp(s0[1], s1[1], e2); const f = q => q.key * (q.i > 2 ? .8 : .33); key.intensity = lerp(x.key, nx.key, e2) * dim; lamp.intensity = lerp(x.lamp, nx.lamp, e2) * dim; lamp.position.set(lx - 1.3, 5.6, lz); lamp.target.position.set(lx, .9, lz); fill.intensity = lerp(f(x), f(nx), e2) * dim;
+  mood = lerp(mood, smooth(-28, -22, P.pos.x), 1 - Math.exp(-dt * 4)); scene.environmentIntensity = lerp(.6, .2 + .3 * salon.house, mood); hemi.intensity = lerp(.65, .14 + .36 * salon.house, mood); const e2 = turn.on ? smooth(.3, .7, turn.t) : 0, nx = EX[turn.to], dim = salon.stage * (turn.on ? 1 : 1 + .45 * Math.sin(PI * turn.cue)), x = EX[turn.i], s0 = x.seat, s1 = nx.seat, lx = lerp(s0[0], s1[0], e2), lz = lerp(s0[1], s1[1], e2); const f = q => q.key * (q.i > 2 ? .8 : .33); key.intensity = lerp(x.key, nx.key, e2) * dim; lamp.intensity = lerp(x.lamp, nx.lamp, e2) * dim; lamp.position.set(lx - 1.3, 5.6, lz); lamp.target.position.set(lx, .9, lz); fill.intensity = lerp(f(x), f(nx), e2) * dim;
   const look = -Math.sin(P.yaw) * Math.cos(P.pitch); depot.visible = !(P.pos.x > -21.5 && look > .85); const seen = P.pos.x > ST.X1 || P.pos.z < 15; // draw only the rooms that can be seen
   if (seen && !stage.visible) key.shadow.needsUpdate = lamp.shadow.needsUpdate = true; // shadows drawn while the room was hidden are empty
   stage.visible = showroom.visible = seen;

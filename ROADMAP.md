@@ -18,6 +18,7 @@ Updated 24 December 2026. The engines and miniatures are finished. What is left 
 | `src/station.js` | Depot, passage and showroom. Sizes are in `ST` at the top |
 | `src/station-app.js` | Turntable, buttons, lamps, announcements. Each engine is one `exhibit({...})` entry |
 | `src/travellers.js` | People, posters, sunbeams and station sounds |
+| `src/depot.js` | Everything that furnishes the depot: benches, desk, booths, stalls, map wall, posters, banners, luggage, carts, pigeons and cat, and the town outside the windows |
 | `src/jupiter.js` | The full-size Jupiter, modelled from photographs of the working replica. `src/american.js` still makes the tabletop ones |
 | `src/workshop.js` | Tools shared by the full-size engines: paint, metal, bevelled parts, cast wheels, painted lettering |
 | `src/rainhill.js`, `src/altoona.js` | The full-size Rocket and Pennsylvania 1187. `src/rocket.js` and `src/consolidation.js` still make the tabletop ones |
@@ -28,6 +29,9 @@ Updated 24 December 2026. The engines and miniatures are finished. What is left 
 | `src/tunnels.js` | Tunnel hills and stone arches for the miniatures |
 | `src/clockwork.js` | The gears, warning lamps and steam cylinders on the rear wall |
 | `src/gallery.js` | Paintings, mirrors, panelling and clock in the auction room |
+| `src/salon.js` | The auction room show: star dome, chandelier train, carpets, small lamps, searchlights, timeline, control desk |
+| `src/spectacle.js` | Weather for each engine, mirror ball, northern lights, shooting stars, fireworks. One line per engine in `AIR` |
+| `src/pianola.js` | The self-playing piano. The tune is written out as note names at the top |
 | `src/plaque.js`, `src/player.js`, `src/shadows.js` | Plaques; walking and the frame cap; shadows on the miniatures |
 
 ## Done
@@ -56,16 +60,23 @@ Updated 24 December 2026. The engines and miniatures are finished. What is left 
 
 Everything here is about the building, the people and the visit. The engines and miniatures are finished and stay as they are. Sizes: **S** is a quick job, **M** a proper session, **L** more than one. Items marked ★ would change the most for the effort.
 
+**Order of work** (agreed 24 December 2026): the auction room and turntable moment in one chat and the depot in another, at the same time; then comfort and sound; then things to do; the people last, if at all.
+
+**Working side by side:** the auction room chat puts new things in `src/salon.js` and the depot chat in `src/depot.js`. Neither edits the other's part of `src/station.js`.
+
+**Speed check at the end (M).** Wait until the improvements are in. Before they began, typical frames took 6 to 8 ms, but the slowest one in twenty took about 12 ms while the floor turned and nearly 13 ms at Big Boy. The limit for 90 fps is 11.1 ms.
+
 ### 1. The auction room
 
-- [ ] **A ceiling worth looking up at (S).** The dome is black glass. Give it stars, a painted ring or a chandelier.
-- [ ] **Richer carpet (S).** One flat red circle. Give it a woven border and a central medallion.
-- [ ] **A timeline round the wall (M).** 1829 to 1959 in brass, with the engine on show lit up.
+- [x] **A ceiling worth looking up at (S).** A real dome with twinkling railway constellations that turns with the floor, and a brass chandelier with a small train running round it.
+- [x] **Richer carpet (S).** A woven round carpet with a medallion, and a matching runner through the passage.
+- [x] **A timeline round the wall (M).** A band at waist height with one lamp for each year. The years of the engine on show light up.
 
 ### 2. The turntable moment
 
-- [ ] **Lights with intent (S).** House lamps dim, a spotlight finds the arriving engine, then the room warms again.
-- [ ] **A better control desk (S).** Brass gauges, a big lever and labelled buttons in place of the plain box.
+- [x] **Lights with intent (S).** The room dims, four searchlights find the arriving engine, then it warms again. The same happens once when a visitor first walks in. Chasing lamps in the passage, round the sign and along the floor.
+- [x] **A better control desk (S).** Two gauges, a year counter that rolls between engines, a big lever that throws itself, and labelled buttons.
+- [x] **A welcome for each engine (added 24 December).** Streamers for Rocket, sparks for Jupiter, autumn leaves for No. 1187, snow and northern lights for the Berkshire, gold leaf and fireworks for Big Boy. Each blows her own whistle on arrival. A mirror ball lights the room while the floor turns.
 
 ### 3. The people (fine for now)
 
@@ -76,11 +87,12 @@ Everything here is about the building, the people and the visit. The engines and
 
 ### 4. The depot
 
-- [ ] **Benches, desk and booths (M).** Blocky next to the columns and the clock. Curved slatted benches, a desk with brass trim, papers and a bell, telephones you can see.
-- [ ] **The wall by the street doors (S).** A large blank wall. Add a mural, a map of the railways or banners.
-- [ ] **Lived-in clutter (S).** Suitcases, umbrellas, a shoe-shine stand, a coffee cart, notices, a sleeping cat.
-- [ ] **A view outside (M).** The windows show only sky. Add rooftops, a water tower and the odd passing light.
-- [ ] **More posters (S).** A few more period designs, in frames with small lamps.
+- [x] **Benches, desk and booths (M).** Curved slatted benches on iron legs, a round information desk with brass trim, lamps, papers and bells, and a panelled row of booths with a telephone in each.
+- [x] **The wall by the street doors (S).** A painted map of the American railways with moving lights, a gilded sunrise above it, etched glass in the doors, and banners along the hall.
+- [x] **Lived-in clutter (S).** Suitcases, trunks, mail sacks, a porter's trolley, umbrellas, a shoe-shine stand, a steaming coffee cart, notices, a weighing machine, pigeons that fly up, and a sleeping cat.
+- [x] **A view outside (M).** A town at dusk with rooftops, a water tower and a lit elevated train that passes, seen through new iron window frames.
+- [x] **More posters (S).** Six more period designs, in gilt frames with small lamps.
+- [x] **Extras.** Rebuilt ticket office and newsstand, leafy palms, brass rails in the floor leading to the engines, and a departures board that follows the engine on show. Pictures: `roadmap/depot-before-after/index.html`.
 
 ### 5. Things to do
 
@@ -91,7 +103,7 @@ Everything here is about the building, the people and the visit. The engines and
 
 ### 6. Sound
 
-- [ ] **Music (S).** A quiet gramophone or piano in one corner, louder as you approach.
+- [x] **Music (S).** A pianola in the auction room plays The Entertainer (Joplin, 1902) with moving keys and a paper roll. Louder as you approach, quieter while the floor turns.
 - [ ] **More announcements (M).** Named trains, and one about yours.
 
 ### 7. Comfort and running well
