@@ -185,6 +185,6 @@ function loop(now) {
   scene.traverse(varnish); slimShapes(scene);
   resize(); renderer.shadowMap.autoUpdate = true; const pm = new THREE.PMREMGenerator(renderer); floorMesh.visible = pMesh.visible = stage.visible = false; scene.environment = pm.fromScene(scene, 0, .1, 300, { position: V3(ST.XC, 3, 10) }).texture; floorMesh.visible = pMesh.visible = stage.visible = true;
   scene.traverse(o => { if (o.isLight && o.castShadow) o.shadow.needsUpdate = true; }); const culled = []; scene.traverse(o => { if (o.frustumCulled && (o.isMesh || o.isPoints)) { culled.push(o); o.frustumCulled = false; } }); placeCamera(); renderFrame(); backstage.open(); for (const o of culled) o.frustumCulled = true;
-  painted = slimPictures(scene, painted); if (PHONE) loadingMark(false);
-  show(0); board(EX[0].year, EX[0].name, 0); $('go').disabled = false; $('go').textContent = 'Enter the depot'; last = performance.now(); requestAnimationFrame(loop);
+  painted = slimPictures(scene, painted); show(0); board(EX[0].year, EX[0].name, 0);
+  backstage.prepare(() => { if (PHONE) loadingMark(false); show(0); $('go').disabled = false; $('go').textContent = 'Enter the depot'; last = performance.now(); requestAnimationFrame(loop); });
 }

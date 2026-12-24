@@ -59,7 +59,7 @@ if (PHONE) (() => {
     const r = document.createElement('div'), all = choices.map(([label, value]) => { const b = document.createElement('button'); b.textContent = label; b.addEventListener('click', () => { if (SET[key] === value) return; SET[key] = value; saveSettings(); mark(); if (change) change(value); }); r.append(b); return [b, value]; });
     const mark = () => { for (const [b, v] of all) b.setAttribute('aria-pressed', SET[key] === v); }; mark(); r.setAttribute('role', 'group'); r.setAttribute('aria-label', name); const t = document.createElement('span'); t.textContent = name; box.append(t, r);
   };
-  row('Picture', 'picture', [['Low', 'low'], ['Medium', 'medium'], ['High', 'high']], () => { $('go').disabled = true; $('go').textContent = 'Lighting the lamps…'; setTimeout(() => location.reload(), 60); });
+  row('Picture', 'picture', [['Low', 'low'], ['Medium', 'medium'], ['High', 'high']], () => { $('go').disabled = true; $('go').innerHTML = 'Loading<span class="dots"><i>.</i><i>.</i><i>.</i></span>'; setTimeout(() => location.reload(), 60); });
   row('Look speed', 'look', [['Slow', .65], ['Normal', 1], ['Fast', 1.5]]);
   row('Speed counter', 'meter', [['Off', false], ['On', true]]);
   { const n = document.createElement('small'); n.textContent = 'Changing the picture loads the museum again.'; box.append(n); }
