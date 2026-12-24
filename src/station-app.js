@@ -53,7 +53,7 @@ function exhibit(o) {
   const lever = new Builder(), stand = new Builder(), LX = 4.9, LZ = o.leverZ; Object.assign(o, { g, at, i }); const pivot = o.pivot = new THREE.Group(); pivot.position.x = ST.CX; g.position.x = -ST.CX; pivot.add(g); g.add(block.clone()); stage.add(pivot); pivot.updateMatrixWorld(true);
   eng.g.position.copy(at); g.add(eng.g); const old = t.group.matrixWorld.clone().invert(); const [tx, tz, tr] = o.seat = o.seat || [TX, TZ, -PI / 2], local = (x, y, z) => V3(tx + Math.cos(tr) * x + Math.sin(tr) * z, y, tz - Math.sin(tr) * x + Math.cos(tr) * z); t.group.position.set(tx, -DROP, tz); t.group.rotation.y = tr; g.add(t.group); t.group.updateWorldMatrix(true, true); for (const v of t.stacks) v.applyMatrix4(old).applyMatrix4(t.group.matrixWorld); t.group.traverse(m => m.layers.set(1)); // too small to matter in the floor reflection
   stand.lathe(M.walnut, [[.2, 0], [.2, .06], [.13, .12], [.11, .8], [.17, .92]], LX, 0, LZ); stand.cyl(M.brightwork, .19, .19, .04, LX, .94, LZ, 'y', 28); lever.rod(M.rods, .018, V3(0, 0, 0), V3(0, .34, 0)); lever.sphere(M.red, .045, 0, .37, 0); o.lever = lever.build(); o.lever.position.set(LX, .95, LZ); g.add(stand.build(), o.lever);
-  for (const [x, z, ...text] of [[2.4, 3.1, ...o.about], [...(o.sign || [-2.5, -7.6]), ...o.scene]]) { const p = plaque(x, z, -PI / 2, ...text); solids.pop(); g.add(p.g); p.item.when = on; p.g.traverse(m => { if (m.material && m.material.map && m.geometry.type === 'PlaneGeometry') { m.material.color.setScalar(x > 0 ? .3 : .8); m.material.roughness = .95; m.material.metalness = 0; } }); }
+  for (const [x, z, ...text] of [[2.4, 3.1, ...o.about], [...(o.sign || [-2.5, -7.6]), ...o.scene]]) { const p = plaque(x, z, -PI / 2, ...text); solids.pop(); g.add(p.g); p.item.when = on; p.g.traverse(m => { if (m.material && m.material.map && m.geometry.type === 'PlaneGeometry') { m.material.color.setScalar(x > 0 ? .4 : .85); m.material.roughness = .95; m.material.metalness = 0; } }); }
   const press = (pos, r, min, label, act) => interact.push({ pos, r, min, label, act, when: on });
   press(V3(LX, 1.2, LZ), 2.7, .84, () => 'Regulator: ' + regulator[s.notch], () => { s.notch = (s.notch + 1) % 4; Snd.clink(s.notch); Snd.hiss({ f: 1800, vol: .12, r: .8 }); if (s.notch === 1) toast(o.running); });
   press(at.clone().add(eng.whistle || eng.valve), 7.5, .95, () => o.blowLabel, () => { s.blow = 1.6; o.blow(); }); press(local(1.5, 1.1 - DROP, 2.1), 2.7, .8, o.pressLabel, o.press);
@@ -85,6 +85,7 @@ berkshires.onDone = sherman.onDone = () => { Snd.crowd.cheer(); toast('Over the 
 
 // ---------- lamps on the stage ----------
 const key = mkSpot(-.5, 9.2, 8, EX_X, 2.4, 1, 170, .86, 2048), lamp = mkSpot(TX - 1.3, 5.6, TZ, TX, .9, TZ, 30, .98, 2048), fill = new THREE.SpotLight(0xffb878, 170, 26, .85, .9, 1.7); fill.position.set(-2, 8.6, -9); fill.target.position.set(EX_X, 1.8, -5); scene.add(fill, fill.target);
+const nose = new THREE.SpotLight(0xffd9a8, 90, 16, .6, .9, 1.7); nose.position.set(2.2, 6.2, 15.5); nose.target.position.set(EX_X, 2.6, 10.5); scene.add(nose, nose.target); // lights the front of the long engines
 
 // ---------- the board above the stage, and the desk with the two buttons ----------
 const board = (() => {
@@ -137,7 +138,7 @@ function updateExhibit(dt) {
   const e = EX[turn.i], s = e.s, t = e.table, still = !turn.on; t.update(dt); if (t.moving || t.alive) { if (still) lamp.userData.cache.moved = true; if (still && t.stacks.length && Math.random() < dt * (t.moving ? 28 : 4)) { const p = t.stacks[Math.random() * t.stacks.length | 0]; emit(p.x, p.y, p.z, (Math.random() - .5) * .03, .09 + Math.random() * .05, (Math.random() - .5) * .03, 1.5, .009, .08, .66, .58, .55, .28); } }
   e.lever.rotation.z = lerp(e.lever.rotation.z, .5 - s.notch * .35, Math.min(1, dt * 9)); s.speed = lerp(s.speed, e.speeds[s.notch], Math.min(1, dt * .7)); if (!s.notch && s.speed < .03) s.speed = 0;
   if (s.speed > 0) { const a = e.eng.spin(s.speed * dt / e.eng.DR), q = Math.floor(a / (PI / 2)); if (s.flip = !s.flip) key.shadow.needsUpdate = true; if (q !== s.chuff) { s.chuff = q; if (s.notch && still) { if (state.on) Snd.chuff(clamp(1.2 - P.pos.distanceTo(e.at) / 34, .1, 1) * .7); for (let i = 0; i < 5; i++) puff(e, e.eng.stackTop, 2.6, .24, 1, 2.4); } } }
-  if (still) { if (Math.random() < dt * 3.5) puff(e, e.eng.stackTop, .7, .1, .7, 2.6); if (s.blow > 0) { s.blow -= dt; for (let i = 0; i < 2; i++) puff(e, e.eng.whistle || e.eng.valve, 2.8, .28, .4, 1.1); } }
+  if (still) { if (Math.random() < dt * 3.5) puff(e, e.eng.stackTop, .7, .1, .7, 2.6); if (s.blow > 0) { s.blow -= dt; for (let i = Math.floor(dt * 120 + Math.random()); i > 0; i--) puff(e, e.eng.whistle || e.eng.valve, 2.8, .28, .4, 1.1); } }
   M.fire.emissiveIntensity = (s.notch ? 4 : 1.6) * (1 + Math.sin(T * 17) * .12 + Math.sin(T * 29) * .1);
 }
 function update(dt) {

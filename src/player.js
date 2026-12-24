@@ -7,8 +7,8 @@ const blockers = []; // extra walls that are not boxes: (x, z) => true where nob
 
 const mkSpot = (x, y, z, tx, ty, tz, k, ang, size) => { const s = new THREE.SpotLight(0xffc98a, k, 26, ang, .7, 1.7); s.position.set(x, y, z); s.target.position.set(tx, ty, tz); s.castShadow = true; s.shadow.mapSize.set(size, size); s.shadow.bias = -.0004; s.shadow.normalBias = .025; s.shadow.camera.near = 1; s.shadow.autoUpdate = false; s.shadow.needsUpdate = true; scene.add(s, s.target); return s; };
 
-// Never draw more than 60 pictures a second, whatever the screen can do. Both pages ask this before drawing.
-const FRAME = 1000 / 60; let frameAt = 0;
+// Never draw more than 90 pictures a second, whatever the screen can do. Both pages ask this before drawing.
+const FRAME = 1000 / 90; let frameAt = 0;
 const frameDue = now => { if (now < frameAt - 1.5) return false; frameAt = Math.max(frameAt, now - FRAME) + FRAME; return true; };
 
 // ---------- steam and sparks ----------

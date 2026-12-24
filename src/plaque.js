@@ -1,4 +1,5 @@
 // The information plaques: green enamel and gold in a brass-edged frame, on a turned stand.
+// They are kept polished: their brass and mahogany are their own, without the wear the engines have.
 // Every line is measured before it is painted, so nothing can reach the border.
 const SERIF = 'Georgia, "Times New Roman", serif';
 function fitFont(c, text, room, size, style = '') { c.font = `${style} ${size}px ${SERIF}`; const w = c.measureText(text).width; if (w > room) { size *= room / w; c.font = `${style} ${size}px ${SERIF}`; } return size; }
@@ -32,11 +33,19 @@ function drawPlaque(c, w, h, title, sub, text, extra) {
   const top = 342, bottom = h - (extra ? 118 : 76); let size = 34, lines; do { c.font = `${size}px ${SERIF}`; lines = wrapText(c, text, room + 40); } while (lines.length * size * 1.3 > bottom - top && --size > 14);
   lines.forEach((l, i) => c.fillText(l, w / 2, (top + bottom) / 2 + (i - (lines.length - 1) / 2) * size * 1.3)); if (extra) { fitFont(c, extra, room, 32, 'italic bold'); c.fillStyle = '#e8bd5a'; c.fillText(extra, w / 2, h - 92); }
 }
+const POLISH = { brass: std(0xe3b055, .24, 1), wood: new THREE.MeshPhysicalMaterial({ color: 0x8a4a2c, roughness: .42, clearcoat: 1, clearcoatRoughness: .08, map: M.walnut.map }) };
+const roundRect = (S, w, h, r) => { S.moveTo(-w + r, -h); S.lineTo(w - r, -h); S.quadraticCurveTo(w, -h, w, -h + r); S.lineTo(w, h - r); S.quadraticCurveTo(w, h, w - r, h); S.lineTo(-w + r, h); S.quadraticCurveTo(-w, h, -w, h - r); S.lineTo(-w, -h + r); S.quadraticCurveTo(-w, -h, -w + r, -h); return S; };
 function plaque(x, z, ry, title, sub, text, extra = '') {
-  const W = 1.12, H = .82, b = new Builder(), t = new Builder(), g = new THREE.Group(), BR = M.brightwork;
-  b.lathe(M.walnut, [[.27, 0], [.27, .05], [.2, .08], [.1, .13], [0, .14]], 0, 0, 0); b.lathe(BR, [[.12, .11], [.12, .14], [.05, .2], [.038, .28], [.034, .5], [.06, .54], [.06, .58], [.034, .62], [.034, .88], [.07, .95], [.07, .98], [0, 1.0]], 0, 0, 0, 0, 0, 0, 24); for (const y of [.09, .56]) b.add(new THREE.TorusGeometry(y < .2 ? .2 : .062, .012, 8, 28), BR, 0, y, 0, PI / 2);
-  t.box(M.walnut, W + .1, H + .1, .05, 0, 0, -.03); for (const s of [-1, 1]) { t.cyl(BR, .016, .016, W + .05, 0, s * (H / 2 + .018), .004, 'x', 10); t.cyl(BR, .016, .016, H + .05, s * (W / 2 + .018), 0, .004, 'y', 10); for (const q of [-1, 1]) t.sphere(BR, .034, s * (W / 2 + .018), q * (H / 2 + .018), .004); for (let i = 0; i < 4; i++) t.sphere(BR, .03 - i * .004, s * (.09 + i * .055), H / 2 + .085 - i * .012, 0, 1.3, 1, .6); }
-  t.sphere(BR, .07, 0, H / 2 + .1, 0, 1, 1, .5); const board = t.build(), face = new THREE.Mesh(new THREE.PlaneGeometry(W, H), std(0xffffff, .38, .1, { map: canvasTex(1024, Math.round(1024 * H / W), (c, w, h) => drawPlaque(c, w, h, title, sub, text, extra)) })); face.position.z = .001; board.add(face);
+  const W = 1.12, H = .82, b = new Builder(), t = new Builder(), g = new THREE.Group(), BR = POLISH.brass, WD = POLISH.wood;
+  b.lathe(WD, [[.27, 0], [.27, .035], [.262, .045], [.25, .05], [.235, .07], [.19, .085], [.13, .1], [.12, .13], [0, .14]], 0, 0, 0, 0, 0, 0, 64);
+  b.lathe(BR, [[.12, .11], [.12, .135], [.075, .16], [.05, .21], [.036, .28], [.032, .5], [.045, .53], [.058, .55], [.058, .57], [.045, .59], [.032, .62], [.032, .88], [.05, .92], [.07, .95], [.07, .98], [0, 1.0]], 0, 0, 0, 0, 0, 0, 48); b.add(new THREE.TorusGeometry(.243, .009, 12, 64), BR, 0, .062, 0, PI / 2);
+  // mahogany back, a bevelled brass frame, a fine inner bead and a low arched crest
+  const cut = (w, h, r, hole, depth, bevel) => { const S = roundRect(new THREE.Shape(), w, h, r); if (hole) S.holes.push(roundRect(new THREE.Path(), hole[0], hole[1], hole[2])); return new THREE.ExtrudeGeometry(S, { depth, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 4, curveSegments: 10 }); };
+  t.add(cut(W / 2 + .055, H / 2 + .055, .05, null, .03, .012), WD, 0, 0, -.06); t.add(cut(W / 2 + .03, H / 2 + .03, .03, [W / 2 + .006, H / 2 + .006, .012], .016, .009), BR, 0, 0, -.012);
+  const crest = new THREE.Shape(); crest.moveTo(-.25, 0); crest.quadraticCurveTo(-.13, .012, -.1, .055); crest.absarc(0, .055, .1, PI, 0, true); crest.quadraticCurveTo(.13, .012, .25, 0); crest.closePath(); t.add(new THREE.ExtrudeGeometry(crest, { depth: .018, bevelEnabled: true, bevelSize: .006, bevelThickness: .006, bevelSegments: 3, curveSegments: 20 }), BR, 0, H / 2 + .055, -.045);
+  t.add(new THREE.TorusGeometry(.07, .007, 10, 40), BR, 0, H / 2 + .11, -.018); t.lathe(BR, [[.03, 0], [.026, .01], [.014, .016], [0, .018]], 0, H / 2 + .11, -.022, PI / 2, 0, 0, 28);
+  for (const s of [-1, 1]) for (const q of [-1, 1]) t.lathe(BR, [[.014, 0], [.013, .004], [.007, .008], [0, .009]], s * (W / 2 + .018), q * (H / 2 + .018), .012, PI / 2, 0, 0, 20);
+  t.box(BR, .16, .2, .03, 0, -.1, -.085); const board = t.build(), face = new THREE.Mesh(new THREE.PlaneGeometry(W, H), std(0xffffff, .38, .1, { map: canvasTex(1536, Math.round(1536 * H / W), (c, w, h) => { c.scale(1.5, 1.5); drawPlaque(c, w / 1.5, h / 1.5, title, sub, text, extra); }) })); face.position.z = .001; board.add(face);
   board.position.set(0, 1.13, 0); board.rotation.x = -.62; g.add(b.build(), board); g.position.set(x, 0, z); g.rotation.y = ry; scene.add(g); solid(x - .3, x + .3, z - .3, z + .3, 1.1);
   const item = { pos: V3(x, 1.15, z), r: 2.7, label: () => 'Read about ' + title, act: () => showCard(title, sub, text) }; interact.push(item); return { g, item };
 }
